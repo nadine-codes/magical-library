@@ -243,12 +243,22 @@ const muteBtn = document.getElementById("mute");
 const showMute = () => { muteBtn.textContent = muted() ? "🔕" : "🔔"; muteBtn.title = muted() ? "Sound off — click to turn on" : "Sound on — click to mute"; };
 muteBtn.onclick = () => { localStorage.setItem("ml-muted", muted() ? "0" : "1"); showMute(); };
 showMute();
+// Browsers block sound until the page has been clicked once since loading: keep one AudioContext, unlock it on first click.
+let ac = null;
+const soundHint = document.createElement('div'); soundHint.id = 'sound-hint'; soundHint.textContent = '🔇 click anywhere to enable sound'; document.body.append(soundHint);
+function unlockAudio() {
+  try { ac ||= new AudioContext(); ac.resume(); } catch {}
+  soundHint.hidden = ac?.state === 'running' || muted();
+}
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlockAudio);
+unlockAudio(); setInterval(() => { soundHint.hidden = ac?.state === 'running' || muted(); }, 1000);
 function chime(f1 = 880, f2 = 1320) {
   try {
-    const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(f1, ac.currentTime); o.frequency.setValueAtTime(f2, ac.currentTime + 0.12);
-    g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.5);
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
+    ac ||= new AudioContext(); if (ac.state !== 'running') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = 'triangle'; o.frequency.setValueAtTime(f1, t); o.frequency.setValueAtTime(f2, t + 0.12);
+    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.5);
   } catch {}
 }
 

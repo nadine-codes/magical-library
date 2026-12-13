@@ -81,3 +81,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 .hero .nm, .hero .br { max-width: 60px; }
 /* not open: full colour, 75% opacity */
 .hero.free canvas { filter: none; opacity: .75; }
+#sound-hint { position: fixed; right: 12px; top: 12px; font-size: 11px; padding: 4px 8px; background: #3f0d18dd; border: 2px solid var(--gold-d); cursor: pointer; }
