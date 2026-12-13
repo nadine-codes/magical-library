@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magical Library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="labels"></div>
+
+<section class="panel" id="shelf">
+  <h2>The Shelf</h2>
+  <div class="row"><span class="cap">Books · repos</span><div id="books"></div></div>
+  <div class="row potion-row">
+    <div class="potion"><div id="liquid"></div><div class="neck"></div></div>
+    <div><span class="cap">Potion · usage left</span><div id="potion-text">—</div></div>
+  </div>
+  <div class="row"><span class="cap">Spells · skills</span><div id="spells"></div></div>
+</section>
+
+<section class="panel" id="party">
+  <h2>Your Agents</h2>
+  <div id="cards"></div>
+</section>
+
+<div id="banner" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

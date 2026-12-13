@@ -1,0 +1,334 @@
+// Magical Library — scene + live agent state. All art is drawn in code (original).
+import * as THREE from 'three';
+
+const PIXEL = 3; // render at 1/PIXEL resolution, upscale with nearest-neighbour => 3D pixel art
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1a1220');
+scene.fog = new THREE.Fog('#1a1220', 40, 80);
+
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+camera.position.set(26, 26, 26);
+camera.lookAt(4, 0, -2);
+
+function resize() {
+  const w = innerWidth, h = innerHeight, view = 15;
+  renderer.setSize(Math.ceil(w / PIXEL), Math.ceil(h / PIXEL), false);
+  const a = w / h;
+  Object.assign(camera, { left: -view * a, right: view * a, top: view, bottom: -view });
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------- helpers ----------
+const mats = {};
+const mat = (c, e) => mats[c + (e || '')] ||= new THREE.MeshLambertMaterial({ color: c, flatShading: true, emissive: e || 0x000000 });
+function box(w, h, d, c, x = 0, y = 0, z = 0, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c));
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+function mesh(geo, c, x = 0, y = 0, z = 0, parent = scene, e) {
+  const m = new THREE.Mesh(geo, mat(c, e)); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// ---------- light ----------
+scene.add(new THREE.HemisphereLight('#ffe2b8', '#2a1a33', 1.1));
+const sun = new THREE.DirectionalLight('#ffd7a0', 1.6);
+sun.position.set(10, 30, 18); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 });
+scene.add(sun);
+
+// ---------- library hall (x -12..12, z -10..8) ----------
+const FLOOR = { x0: -12, x1: 12, z0: -10, z1: 8 };
+for (let x = FLOOR.x0; x < FLOOR.x1; x += 2)
+  for (let z = FLOOR.z0; z < FLOOR.z1; z += 2)
+    box(2, 0.3, 2, ((x + z) / 2) % 2 ? '#8a6a55' : '#9c7b62', x + 1, -0.15, z + 1).castShadow = false;
+// central maroon carpet with gold edge
+box(6.4, 0.32, 14.4, '#c9973c', 0, -0.12, -1);
+box(6, 0.34, 14, '#6e1a2b', 0, -0.11, -1);
+
+// back wall with arches + rose window
+const WALL = '#cdbb9c';
+box(24, 12, 1, WALL, 0, 6, FLOOR.z0 - 0.5);
+box(1, 12, 18, WALL, FLOOR.x0 - 0.5, 6, -1);
+for (let x = -9; x <= 9; x += 6) { // pillars
+  box(1.4, 12, 1.4, '#b9a585', x, 6, FLOOR.z0 + 0.3);
+  box(1.8, 0.6, 1.8, '#a89474', x, 12, FLOOR.z0 + 0.3);
+}
+// stained glass: tall arched windows between pillars, rose window in centre
+const glass = ['#d65a6e', '#e0b04a', '#5aa3d6', '#8a6bd1', '#5ec29a'];
+for (const x of [-6, 6]) {
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++)
+    box(0.7, 0.7, 0.2, glass[(i + j) % glass.length], x - 1.05 + i * 0.7, 3 + j * 0.7, FLOOR.z0 + 0.05).material = mat(glass[(i + j) % 5], glass[(i + j) % 5]);
+  mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.2, 8, 1, false, 0, Math.PI), '#e0b04a', x, 7.9, FLOOR.z0 + 0.05).rotation.x = Math.PI / 2;
+}
+{
+  const rose = new THREE.Group(); rose.position.set(0, 8, FLOOR.z0 + 0.1); scene.add(rose);
+  mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.2, 16), '#e9dcc0', 0, 0, 0, rose).rotation.x = Math.PI / 2;
+  for (let k = 0; k < 8; k++) {
+    const p = mesh(new THREE.BoxGeometry(0.7, 1.9, 0.25), glass[k % 5], 0, 0, 0.05, rose, glass[k % 5]);
+    p.rotation.z = (k / 8) * Math.PI * 2; p.translateY(1.1);
+  }
+  mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.3, 8), '#e0b04a', 0, 0, 0.1, rose, '#7a5a10').rotation.x = Math.PI / 2;
+}
+// banners (original sigil: gold star over open book)
+for (const x of [-9, -3, 3, 9]) {
+  box(1.2, 2.6, 0.1, '#6e1a2b', x, 9, FLOOR.z0 + 1.1);
+  box(0.5, 0.5, 0.12, '#e0b04a', x, 9.4, FLOOR.z0 + 1.1).rotation.z = Math.PI / 4;
+  box(0.8, 0.2, 0.12, '#e0b04a', x, 8.6, FLOOR.z0 + 1.1);
+}
+
+// bookshelves
+const BOOKC = ['#7a2233', '#2f5d50', '#2b3f73', '#8a5a2b', '#5b3a7a', '#a68a3c', '#3c6e7a'];
+function shelf(x, z, rotY = 0, w = 4) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
+  box(w, 5, 1, '#4a2e1e', 0, 2.5, 0, g);
+  for (let s = 0; s < 4; s++) {
+    let bx = -w / 2 + 0.3;
+    while (bx < w / 2 - 0.4) {
+      const bw = rnd(0.18, 0.32), bh = rnd(0.7, 0.95);
+      box(bw, bh, 0.7, pick(BOOKC), bx + bw / 2, 0.5 + s * 1.15 + bh / 2, 0.2, g);
+      bx += bw + 0.03;
+    }
+  }
+  return g;
+}
+for (const x of [-9, -3, 3, 9]) shelf(x, FLOOR.z0 + 1.2, 0, 3.6);
+for (const z of [-6, -1, 4]) shelf(FLOOR.x0 + 0.8, z, Math.PI / 2, 3.6);
+for (const [x, z] of [[-7, 1], [-7, 5], [7, 1], [7, 5]]) shelf(x, z, 0, 3.4);
+
+// reading tables with candles + open books
+const candles = [];
+function table(x, z) {
+  box(3, 0.3, 1.6, '#5a3a24', x, 1.4, z);
+  for (const dx of [-1.2, 1.2]) for (const dz of [-0.6, 0.6]) box(0.25, 1.3, 0.25, '#3e2718', x + dx, 0.65, z + dz);
+  box(0.9, 0.08, 0.6, '#f1e4c4', x - 0.5, 1.6, z);
+  box(0.12, 0.5, 0.12, '#f6eedc', x + 0.9, 1.8, z);
+  const f = mesh(new THREE.ConeGeometry(0.1, 0.25, 5), '#ffcf5a', x + 0.9, 2.15, z, scene, '#ffb030');
+  candles.push(f);
+  const l = new THREE.PointLight('#ffb347', 6, 7, 1.6); l.position.set(x + 0.9, 2.6, z); scene.add(l);
+}
+table(-3, -4); table(3, -4); table(0, 3.5);
+
+// ---------- secret garden out back (x 13..26) ----------
+const garden = new THREE.Group(); scene.add(garden);
+box(14, 0.4, 20, '#4f8a3c', 19.5, -0.2, -1, garden).castShadow = false;
+for (let i = 0; i < 40; i++) box(0.5, rnd(0.2, 0.5), 0.5, pick(['#5f9e48', '#477a35', '#6cae52']), rnd(13, 26), 0.1, rnd(-10, 8), garden);
+// archway from the library into the garden
+box(1, 7, 1, WALL, 12.5, 3.5, -3); box(1, 7, 1, WALL, 12.5, 3.5, 1); box(1.2, 1, 5, WALL, 12.5, 7.3, -1);
+box(1, 4, 5, WALL, 12.5, 2, -7.5); box(1, 4, 6, WALL, 12.5, 2, 5);
+// pond with koi
+mesh(new THREE.CylinderGeometry(4.2, 4.4, 0.5, 12), '#8b8070', 20, 0, -1, garden);
+const water = mesh(new THREE.CylinderGeometry(3.8, 3.8, 0.52, 12), '#3f8fb0', 20, 0.02, -1, garden, '#0b2a40');
+water.material = new THREE.MeshLambertMaterial({ color: '#3f8fb0', emissive: '#0b2a40', transparent: true, opacity: 0.85, flatShading: true });
+for (const [x, z] of [[18.3, 0.2], [21.5, -2.4], [20.4, 1.6]]) mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 8), '#5fae5a', x, 0.3, z, garden);
+const koi = [];
+for (let i = 0; i < 5; i++) {
+  const k = new THREE.Group(); garden.add(k);
+  box(0.6, 0.15, 0.25, i % 2 ? '#f08a3a' : '#f4f0e6', 0, 0, 0, k);
+  box(0.2, 0.16, 0.26, i % 2 ? '#f4f0e6' : '#e0482f', 0.1, 0.01, 0, k);
+  box(0.18, 0.1, 0.3, '#f08a3a', -0.38, 0, 0, k);
+  koi.push({ k, r: rnd(1, 3.2), s: rnd(0.3, 0.7) * (i % 2 ? 1 : -1), p: rnd(0, 6) });
+}
+// trees + flowers
+function tree(x, z, s = 1) {
+  box(0.6 * s, 2.5 * s, 0.6 * s, '#5a3a24', x, 1.25 * s, z, garden);
+  for (const [dx, dy, dz, r] of [[0, 3, 0, 1.6], [0.8, 2.5, 0.4, 1.1], [-0.7, 2.6, -0.3, 1.2], [0, 4, 0, 1.1]])
+    mesh(new THREE.IcosahedronGeometry(r * s, 0), pick(['#3f7d3a', '#4d9443', '#356b31']), x + dx * s, dy * s, z + dz * s, garden);
+}
+tree(24, -8, 1.2); tree(25, 5, 1); tree(15, -9, 0.9); tree(16, 7, 1.1);
+const FLOWERS = ['#d65a9e', '#8a6bd1', '#f2f2f2', '#e0b04a', '#e85d5d'];
+for (let i = 0; i < 60; i++) {
+  const x = rnd(13.5, 26), z = rnd(-10, 8);
+  if (Math.hypot(x - 20, z + 1) < 5) continue;
+  box(0.25, 0.25, 0.25, pick(FLOWERS), x, 0.25, z, garden);
+}
+// fireflies
+const flies = [];
+for (let i = 0; i < 25; i++) flies.push({ m: mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), '#fff3a0', rnd(13, 26), rnd(0.5, 4), rnd(-10, 8), garden, '#fff3a0'), p: rnd(0, 6) });
+
+// ---------- characters (original witches & wizards) ----------
+const LOOKS = [
+  { robe: '#6e1a2b', trim: '#e0b04a', hair: '#5a3520', skin: '#f1c9a5', glasses: true, long: true }, // main: brunette, glasses, maroon & gold
+  { robe: '#2f6f6a', trim: '#efe3c2', hair: '#1f1a17', skin: '#c68a5e', glasses: false, long: false },
+  { robe: '#5b3a7a', trim: '#d6b8ff', hair: '#e7c873', skin: '#f6d7bd', glasses: false, long: true },
+  { robe: '#243a66', trim: '#d08a4a', hair: '#b4532a', skin: '#f0c19c', glasses: true, long: false },
+  { robe: '#6b7f4f', trim: '#f2c4c9', hair: '#2a2a2a', skin: '#8d5a3b', glasses: false, long: true },
+];
+function makeWizard(look, parent = scene) {
+  const g = new THREE.Group(); parent.add(g);
+  const body = new THREE.Group(); g.add(body); body.scale.setScalar(1.6);
+  mesh(new THREE.ConeGeometry(0.55, 1.3, 8), look.robe, 0, 0.65, 0, body);
+  mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.12, 8), look.trim, 0, 0.5, 0, body);
+  mesh(new THREE.IcosahedronGeometry(0.34, 1), look.skin, 0, 1.45, 0, body);
+  mesh(new THREE.IcosahedronGeometry(0.37, 1), look.hair, 0, 1.52, -0.07, body);
+  if (look.long) box(0.62, 0.8, 0.25, look.hair, 0, 1.05, -0.22, body);
+  if (look.glasses) {
+    for (const dx of [-0.13, 0.13]) mesh(new THREE.TorusGeometry(0.08, 0.025, 4, 8), '#1b1b1b', dx, 1.47, 0.31, body);
+    box(0.08, 0.02, 0.02, '#1b1b1b', 0, 1.48, 0.32, body);
+  }
+  mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 10), look.robe, 0, 1.72, 0, body);
+  const hat = mesh(new THREE.ConeGeometry(0.36, 0.95, 8), look.robe, 0, 2.2, 0, body);
+  hat.rotation.z = 0.15;
+  mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 8), look.trim, 0, 1.8, 0, body);
+  const wand = box(0.05, 0.05, 0.6, '#3a2418', 0.45, 0.9, 0.25, body); wand.rotation.x = -0.5;
+  return { g, body, wand };
+}
+
+// flying witches on brooms (decor)
+const fliers = [];
+for (const [i, look] of [[0, LOOKS[2]], [1, LOOKS[3]]]) {
+  const w = makeWizard(look);
+  const broom = new THREE.Group(); w.g.add(broom);
+  box(2.2, 0.1, 0.1, '#6b4426', 0, 0.35, 0, broom);
+  mesh(new THREE.ConeGeometry(0.3, 0.8, 6), '#c9a24a', -1.4, 0.35, 0, broom).rotation.z = -Math.PI / 2;
+  w.body.rotation.y = Math.PI / 2; w.body.scale.setScalar(1.3); w.body.position.y = 0.3;
+  fliers.push({ w, r: 9 + i * 3, h: 13 + i * 2, s: 0.25 + i * 0.1, p: i * 3, cx: 8 + i * 6, cz: -1 });
+}
+
+// ---------- agents ----------
+const WAYPOINTS = [[-5, -7], [5, -7], [0, -7], [-5, -1], [5, -1], [-2, 1], [2, 1], [-4, 6], [4, 6], [0, -2], [10, -3], [10, 3], [-10, -8], [10, -8]];
+const SEATS = { done: [[-3, -2.8], [3, -2.8], [0, 4.7], [-1, 4.7]], idle: [[-9.5, 7], [9.5, 7], [-8, 7]] };
+const actors = new Map(); // id -> {w, look, target, idx}
+let lookIdx = 0;
+function syncActors(agents) {
+  for (const [id, a] of actors) if (!agents.find((x) => x.id === id)) { scene.remove(a.w.g); actors.delete(id); a.tag.remove(); }
+  agents.forEach((ag, i) => {
+    let a = actors.get(ag.id);
+    if (!a) {
+      const look = LOOKS[lookIdx++ % LOOKS.length];
+      const w = makeWizard(look);
+      const [x, z] = pick(WAYPOINTS); w.g.position.set(x, 0, z);
+      const tag = document.createElement('div'); tag.className = 'tag'; document.getElementById('labels').append(tag);
+      a = { w, look, tag, target: new THREE.Vector3(x, 0, z), seat: i };
+      actors.set(ag.id, a);
+    }
+    if (a.status !== ag.status) {
+      a.status = ag.status;
+      if (ag.status === 'working') a.target.set(...xz(pick(WAYPOINTS)));
+      else if (ag.status === 'waiting') a.target.set(...xz([rnd(-2, 2), rnd(-4, 2)]));
+      else a.target.set(...xz((SEATS[ag.status] || SEATS.idle)[i % 3]));
+    }
+    a.data = ag;
+    a.tag.className = 'tag ' + ag.status;
+    a.tag.innerHTML = (ag.status === 'waiting' ? '<span class="bang">! </span>' : '') + esc(ag.repo) + (ag.branch ? ' · ' + esc(ag.branch) : '');
+  });
+}
+const xz = ([x, z]) => [x, 0, z];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// ---------- UI panels ----------
+function portrait(look, cv) {
+  const c = cv.getContext('2d'), P = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  cv.width = 10; cv.height = 12; c.clearRect(0, 0, 10, 12);
+  P(look.robe, 3, 0, 4, 2); P(look.robe, 2, 2, 6, 1); P(look.trim, 1, 3, 8, 1);
+  P(look.hair, 2, 4, 6, 3); P(look.skin, 3, 5, 4, 3);
+  if (look.long) { P(look.hair, 2, 7, 1, 3); P(look.hair, 7, 7, 1, 3); }
+  if (look.glasses) { P('#111', 3, 6, 1, 1); P('#111', 6, 6, 1, 1); P('#111', 4, 6, 2, 1); }
+  P(look.robe, 3, 8, 4, 4); P(look.trim, 4, 9, 2, 1);
+}
+const LABEL = { working: 'working…', waiting: 'waiting on you', done: 'done — your turn', idle: 'ready' };
+let lastState = null;
+function render(st) {
+  const prev = lastState; lastState = st;
+  syncActors(st.agents);
+  document.getElementById('books').innerHTML = st.repos.map((r, i) => {
+    const busy = st.agents.some((a) => a.repo === r && a.status === 'working');
+    return `<div class="book ${busy ? 'busy' : ''}" title="${esc(r)}" style="background:${BOOKC[i % BOOKC.length]};height:${48 + (r.length % 4) * 4}px">${esc(r)}</div>`;
+  }).join('') || '<span class="cap">no repos open yet</span>';
+  document.getElementById('spells').innerHTML = st.skills.map((s) => `<span class="spell">✦ ${esc(s)}</span>`).join('') || '<span class="cap">no skills saved</span>';
+  const u = st.usage?.remaining;
+  document.getElementById('liquid').style.height = (u == null ? 100 : u * 100) + '%';
+  document.getElementById('potion-text').textContent = u == null ? 'not set' : Math.round(u * 100) + '% left';
+  const cards = document.getElementById('cards'); cards.innerHTML = '';
+  for (const ag of st.agents) {
+    const a = actors.get(ag.id);
+    const el = document.createElement('div'); el.className = 'card ' + ag.status;
+    el.innerHTML = `<canvas></canvas><div><div class="who">${esc(ag.repo)}</div><div class="where">${esc(ag.branch || '—')} · ${esc(ag.app || '')} ${esc(ag.term || '')}</div><div class="st ${ag.status}">${LABEL[ag.status] || ag.status}${ag.message ? ' — ' + esc(ag.message) : ''}</div></div>`;
+    portrait(a.look, el.querySelector('canvas')); cards.append(el);
+  }
+  if (!st.agents.length) cards.innerHTML = '<span class="cap">Start Claude Code in a repo and it appears here.</span>';
+  // alert when an agent newly needs you
+  const waiting = st.agents.filter((a) => a.status === 'waiting');
+  const fresh = waiting.filter((a) => !prev?.agents.some((p) => p.id === a.id && p.status === 'waiting'));
+  const banner = document.getElementById('banner');
+  banner.hidden = !waiting.length;
+  if (waiting.length) banner.textContent = `✦ ${waiting.map((a) => `${a.repo}${a.branch ? ' (' + a.branch + ')' : ''} ${a.term || ''}`).join(', ')} needs you`;
+  document.title = waiting.length ? `(${waiting.length}) Magical Library` : 'Magical Library';
+  if (fresh.length) chime();
+}
+function chime() {
+  try {
+    const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(880, ac.currentTime); o.frequency.setValueAtTime(1320, ac.currentTime + 0.12);
+    g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.5);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
+  } catch {}
+}
+
+// ---------- data: live server, or demo mode ----------
+function demo() {
+  const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode — fake agents'; document.body.append(note);
+  const st = { agents: [], repos: [], skills: ['commit-helper', 'test-runner', 'deploy', 'code-review'], usage: { remaining: 0.62 } };
+  const repos = [['magical-library', 'main'], ['web-shop', 'feature/login'], ['notes-app', 'main'], ['api-server', 'fix/timeouts']];
+  repos.forEach(([repo, branch], i) => st.agents.push({ id: 'd' + i, repo, branch, app: 'iTerm', term: 'ttys00' + (i + 1), status: 'working', message: '' }));
+  const msgs = ['Want to commit and push?', 'Claude needs your permission to use Bash', 'Should I run the tests?'];
+  const tick = () => {
+    const a = pick(st.agents);
+    a.status = pick(['working', 'working', 'waiting', 'done']);
+    a.message = a.status === 'waiting' ? pick(msgs) : a.status === 'done' ? 'Finished — your turn' : '';
+    st.usage.remaining = Math.max(0.05, st.usage.remaining - 0.01);
+    st.repos = [...new Set(st.agents.map((x) => x.repo))];
+    render(structuredClone(st));
+  };
+  tick(); setInterval(tick, 4000);
+}
+if (new URLSearchParams(location.search).has('demo') || location.protocol === 'file:') demo();
+else {
+  let got = false;
+  const es = new EventSource('api/stream');
+  es.onmessage = (e) => { got = true; render(JSON.parse(e.data)); };
+  es.onerror = () => { if (!got) { es.close(); demo(); } };
+}
+
+// ---------- animate ----------
+const clock = new THREE.Clock();
+const v = new THREE.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  for (const a of actors.values()) {
+    const g = a.w.g, d = v.copy(a.target).sub(g.position); d.y = 0;
+    const dist = d.length(), moving = dist > 0.1;
+    if (moving) {
+      g.position.addScaledVector(d.normalize(), Math.min(dist, dt * 2.2));
+      g.rotation.y = Math.atan2(d.x, d.z);
+    } else if (a.status === 'working') a.target.set(...xz(pick(WAYPOINTS)));
+    a.w.body.position.y = moving ? Math.abs(Math.sin(t * 10)) * 0.12 : a.status === 'waiting' ? 0.4 + Math.sin(t * 4) * 0.25 : 0;
+    if (a.status === 'waiting') g.rotation.y = Math.PI / 4;
+    a.w.wand.rotation.x = a.status === 'working' && !moving ? -0.5 + Math.sin(t * 8) * 0.4 : -0.5;
+    // label above head
+    v.copy(g.position); v.y += 4.6; v.project(camera);
+    a.tag.style.left = ((v.x + 1) / 2) * innerWidth + 'px';
+    a.tag.style.top = ((1 - v.y) / 2) * innerHeight + 'px';
+  }
+  for (const f of fliers) {
+    const ang = t * f.s + f.p;
+    f.w.g.position.set(f.cx + Math.cos(ang) * f.r, f.h + Math.sin(t * 1.5 + f.p) * 0.6, f.cz + Math.sin(ang) * f.r);
+    f.w.g.rotation.y = -ang;
+  }
+  for (const k of koi) {
+    const ang = t * k.s + k.p;
+    k.k.position.set(20 + Math.cos(ang) * k.r, 0.3, -1 + Math.sin(ang) * k.r);
+    k.k.rotation.y = -ang + (k.s > 0 ? -Math.PI / 2 : Math.PI / 2);
+  }
+  for (const f of flies) f.m.position.y += Math.sin(t * 2 + f.p) * 0.005;
+  for (const c of candles) c.scale.y = 1 + Math.sin(t * 13 + c.position.x) * 0.2;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();

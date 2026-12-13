@@ -1,0 +1,105 @@
+// Magical Library server: receives Claude Code hook events, keeps agent state,
+// streams it to the browser over Server-Sent Events. Node built-ins only.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const PORT = Number(process.env.PORT) || 4747;
+const WEB = path.join(__dirname, '..', 'web');
+const agents = new Map(); // session_id -> agent
+let usage = { remaining: null }; // 0..1, set via POST /api/usage
+const clients = new Set();
+
+const STATUS = {
+  SessionStart: 'idle',
+  UserPromptSubmit: 'working',
+  PreToolUse: 'working',
+  Notification: 'waiting',
+  Stop: 'done',
+};
+
+function skills() {
+  const dir = path.join(os.homedir(), '.claude', 'skills');
+  try { return fs.readdirSync(dir).filter((f) => !f.startsWith('.')); } catch { return []; }
+}
+
+function state() {
+  const list = [...agents.values()].sort((a, b) => a.started - b.started);
+  const repos = [...new Set(list.map((a) => a.repo))];
+  return { agents: list, repos, skills: skills(), usage };
+}
+
+function broadcast() {
+  const data = `data: ${JSON.stringify(state())}\n\n`;
+  for (const res of clients) res.write(data);
+}
+
+function handleEvent(ev, headers) {
+  const id = ev.session_id || 'unknown';
+  const name = ev.hook_event_name;
+  if (name === 'SessionEnd') { agents.delete(id); return; }
+  const cwd = ev.cwd || '';
+  const a = agents.get(id) || { id, started: Date.now() };
+  Object.assign(a, {
+    cwd,
+    repo: path.basename(cwd) || 'unknown',
+    branch: headers['x-ml-branch'] || a.branch || '',
+    term: headers['x-ml-term'] || a.term || '',
+    app: headers['x-ml-app'] || a.app || '',
+    status: STATUS[name] || a.status || 'idle',
+    updated: Date.now(),
+  });
+  if (name === 'Notification') a.message = ev.message || 'Needs your attention';
+  else if (name === 'UserPromptSubmit') a.message = '';
+  else if (name === 'Stop') a.message = 'Finished — your turn';
+  agents.set(id, a);
+}
+
+function readBody(req) {
+  return new Promise((resolve) => {
+    let b = '';
+    req.on('data', (c) => { b += c; if (b.length > 1e6) req.destroy(); });
+    req.on('end', () => resolve(b));
+  });
+}
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' };
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  if (req.method === 'POST' && (url.pathname === '/api/event' || url.pathname === '/api/usage')) {
+    try {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      if (url.pathname === '/api/usage') usage = { remaining: Math.max(0, Math.min(1, Number(body.remaining))) };
+      else handleEvent(body, req.headers);
+      broadcast();
+      res.writeHead(204).end();
+    } catch (e) { res.writeHead(400).end(String(e.message)); }
+    return;
+  }
+  if (url.pathname === '/api/state') {
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(state()));
+    return;
+  }
+  if (url.pathname === '/api/stream') {
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+    res.write(`data: ${JSON.stringify(state())}\n\n`);
+    clients.add(res);
+    req.on('close', () => clients.delete(res));
+    return;
+  }
+  const file = path.normalize(path.join(WEB, url.pathname === '/' ? 'index.html' : url.pathname));
+  if (!file.startsWith(WEB)) { res.writeHead(403).end(); return; }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(data);
+  });
+}).listen(PORT, '127.0.0.1', () => console.log(`Magical Library on http://localhost:${PORT}`));
+
+// Drop agents we have not heard from in 12 hours.
+setInterval(() => {
+  const cutoff = Date.now() - 12 * 3600e3;
+  for (const [id, a] of agents) if (a.updated < cutoff) agents.delete(id);
+  broadcast();
+}, 60e3);
