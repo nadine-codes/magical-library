@@ -38,6 +38,18 @@ The potion fills by itself. `scripts/install-hooks.sh` registers `hooks/statusli
 
 If you already have your own status line, the installer leaves it alone; click the potion to type the % used by hand instead.
 
+## Spells (skills)
+
+A **skill** is a packaged set of instructions Claude Code can load for a specific job (for example a code-review checklist or a deploy routine). Each skill is a folder with a `SKILL.md` file, kept in `~/.claude/skills` (yours, shared by every project, including skills synced from claude.ai) or in a repo's `.claude/skills` (that project only).
+
+The Shelf's **Spells** row shows the skills your agents have **actually cast**, not everything you have installed:
+
+- When any Claude window uses a skill, the `PreToolUse` hook reports it, and the server records the skill, how many times it was cast and in which repos. Hover a spell to see this.
+- Cast spells are saved in `~/.claude/magical-library-spells.json`, so they survive restarts.
+- The small **"N known"** note counts the skills installed in `~/.claude/skills` that haven't been cast yet; hover it for the list.
+
+If no agent has used a skill yet, the row reads "no spells cast yet".
+
 ## How it works
 
 Claude Code hooks (`SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `SessionEnd`) run `hooks/report.sh`, which posts the session id, repo folder, git branch and terminal to the local server. The server keeps the state and streams it to the page over Server-Sent Events. The page draws the library with three.js.
