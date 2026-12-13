@@ -17,7 +17,7 @@ export function renderBooks(el, st, lookOf) {
     b.style.height = 96 + (r.name.length % 4) * 5 + 'px';
     b.title = r.name + (r.active ? '' : ' (no window open)') + ': click for branches';
     const ribbons = (r.branches.length ? r.branches : [...onBranch].map((name) => ({ name }))).slice(0, 5)
-      .map((br, k) => `<i class="ribbon${onBranch.has(br.name) ? ' live' : ''}" style="--rib:${RIBBON[k % RIBBON.length]};left:${3 + k * 5}px;height:${18 + (k % 3) * 5}px"></i>`).join('');
+      .map((br, k) => `<i class="ribbon${onBranch.has(br.name) ? ' live' : ''}" style="--rib:${RIBBON[k % RIBBON.length]};left:${3 + k * 5}px;height:${40 + (k % 3) * 8}px"></i>`).join('');
     b.innerHTML = `${ribbons}<span class="band top"></span><span class="spine-title">${esc(r.name)}</span><span class="band bottom"></span>${r.tags.length ? '<span class="charm" title="' + esc(r.tags.join(', ')) + '">✦</span>' : ''}`;
     b.onclick = (e) => { e.stopPropagation(); openBook(r, st, lookOf, b); };
     el.append(b);
