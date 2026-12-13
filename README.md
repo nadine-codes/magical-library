@@ -1,5 +1,7 @@
 # Magical Library
 
+**Live demo:** https://magical-library-six.vercel.app (fake familiars; install it to see your own)
+
 A live **dashboard for your AI coding agents** (Claude Code, Codex, ...): see every agent window you have open, which repo and branch it is in, and which one needs you. It is drawn as a cozy pixel-art wizard library you can leave open on a second monitor.
 
 ![Magical Library preview](docs/preview.gif)
@@ -63,6 +65,16 @@ If no agent has used a skill yet, the row reads "no spells cast yet".
 ## How it works
 
 Claude Code hooks (`SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `SessionEnd`) run `hooks/report.sh`, which posts the session id, repo folder, git branch and terminal to the local server. The server keeps the state and streams it to the page over Server-Sent Events. The page draws the library with three.js.
+
+## Roadmap
+
+**On your phone.** Today the library runs on your own computer and only that computer can open it (the server listens on 127.0.0.1 on purpose). Next steps, in order:
+
+1. **Mobile layout.** On narrow screens, fold the Shelf and Familiars panels into a bar you can open; one-finger drag to pan, pinch to zoom.
+2. **Add to Home Screen.** A web app manifest and an original pixel icon, so Safari's *Share → Add to Home Screen* opens it full screen like an app.
+3. **Same Wi-Fi, with a secret link.** An opt-in setting (e.g. `MAGICAL_LIBRARY_LAN=1`) that accepts connections from your network only with a long random key in the URL, and prints the link as a QR code to scan with your phone.
+4. **From anywhere, privately.** Works with option 3 over [Tailscale](https://tailscale.com): your Mac and phone share a private encrypted network, so the library opens on mobile data too, with no data leaving your devices.
+5. **Maybe later: a cloud relay.** Would need accounts and storage, and session data would leave your computer, so only if people ask for it.
 
 ## Credits
 
