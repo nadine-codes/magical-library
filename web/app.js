@@ -230,7 +230,7 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
   for (let i = 0; i < 3; i++) mesh(new THREE.ConeGeometry(0.75 - i * 0.18, 1.1, 7), pick(['#3f7d3a', '#4d9443']), x, 1.1 + i * 0.7, z, court);
 }
 { // little café in the corner: stone shop with a striped awning, tables with parasols
-  const C = court, cx = -23.5, cz = 24.5;
+  const C = court, cx = -24, cz = 16.7; // back-left corner, up against the library
   box(6, 4, 4.5, '#d8c7a8', cx, 2, cz, C); box(6.4, 0.4, 4.9, '#8f3f2a', cx, 4.2, cz, C);
   for (let i = 0; i < 4; i++) box(6.4 - i * 1.4, 0.5, 4.9 - i * 1.1, i % 2 ? '#a84a30' : '#b5563a', cx, 4.6 + i * 0.5, cz, C); // stepped tile roof
   box(0.2, 2.2, 1.2, '#5a3a24', cx + 3.05, 1.1, cz + 0.8, C); // door
@@ -246,9 +246,8 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
     P(0.5, 0.18, '#8fc46a', -0.1, 2.15); // matcha in the cup
     for (const [x, y] of [[-0.4, 2.55], [-0.3, 2.75], [-0.4, 2.95], [0.1, 2.6], [0.2, 2.8], [0.1, 3.0]]) P(0.14, 0.18, '#f4ecd8', x, y); // two curls of steam
     P(0.16, 0.16, '#f2cf6b', 0.55, 2.95); // a little magic sparkle
-    placeSign('☕ Java Charms', '', court.position.x + cx + 3.1, 3.9, cz - 0.2);
   }
-  for (const [tx, tz, pc] of [[-17, 17, '#6e1a2b'], [-17.5, 21.5, '#2f5d50'], [-22.5, 17.5, '#2b3f73']]) {
+  for (const [tx, tz, pc] of [[-17, 17.5, '#6e1a2b'], [-17.5, 22.5, '#2f5d50'], [-22.5, 23, '#2b3f73']]) {
     mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 10), '#f4ecd8', tx, 1.1, tz, C); box(0.15, 1.1, 0.15, '#3a2418', tx, 0.55, tz, C);
     box(0.08, 2.4, 0.08, '#3a2418', tx, 2.2, tz, C); mesh(new THREE.ConeGeometry(1.6, 0.7, 8), pc, tx, 3.3, tz, C); // parasol
     for (const [dx, dz] of [[1.1, 0], [-1.1, 0], [0, 1.1]]) box(0.6, 0.6, 0.6, '#5a3a24', tx + dx, 0.3, tz + dz, C);
