@@ -1,0 +1,59 @@
+// Bottom-left "lineup": every agent as a pixel sprite standing on a stone ledge.
+// In use (working / waiting) = bright, glowing, bobbing. Available (idle / done) = dimmed, "free".
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+
+// 16 x 24 pixel sprite drawn straight from the same look data as the 3D character
+export function drawSprite(look, cv) {
+  cv.width = 16; cv.height = 24;
+  const c = cv.getContext('2d'); c.clearRect(0, 0, 16, 24);
+  const P = (col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const H = look.hair, hs = look.hairStyle, R = look.robe;
+  // hat
+  if (look.hat === 'pointy') { P(R, 7, 0, 2, 1); P(R, 6, 1, 4, 1); P(R, 6, 2, 4, 1); P(R, 5, 3, 6, 1); P(look.trim, 4, 4, 8, 1); P(R, 2, 5, 12, 1); }
+  if (look.hat === 'wide') { P(R, 5, 2, 6, 2); P(look.trim, 5, 4, 6, 1); P(R, 1, 5, 14, 1); }
+  if (look.hat === 'hood') { P(R, 3, 3, 10, 3); P(R, 2, 5, 2, 7); P(R, 12, 5, 2, 7); }
+  // hair top / back
+  if (hs !== 'bald' && look.hat !== 'hood') P(H, 4, 5, 8, 2);
+  if (hs === 'long') { P(H, 3, 6, 2, 9); P(H, 11, 6, 2, 9); }
+  if (hs === 'bob') { P(H, 3, 6, 2, 5); P(H, 11, 6, 2, 5); }
+  if (hs === 'bun' && look.hat !== 'pointy') P(H, 6, 3, 4, 2);
+  if (hs === 'short') { P(H, 4, 6, 1, 2); P(H, 11, 6, 1, 2); }
+  // face
+  P(look.skin, 5, 6, 6, 6); if (hs === 'bald') P(shade(look.skin, 0.9), 5, 6, 6, 1);
+  if (hs !== 'bald' && look.hat !== 'hood') P(H, 5, 6, 6, 1);
+  P('#1b1414', 6, 8); P('#1b1414', 9, 8);
+  if (look.glasses) { P('#111', 5, 8); P('#111', 7, 8); P('#111', 8, 8); P('#111', 10, 8); }
+  P(shade(look.skin, 0.75), 7, 10, 2, 1);
+  if (look.beard === 'short') { P(H, 5, 10, 6, 2); P(look.skin, 7, 10, 2, 1); }
+  if (look.beard === 'long') { P(H, 5, 10, 6, 3); P(H, 6, 13, 4, 2); P(H, 7, 15, 2, 1); }
+  // robe
+  P(R, 4, 12, 8, 8); P(shade(R, 0.75), 3, 13, 1, 6); P(shade(R, 0.75), 12, 13, 1, 6);
+  P(look.trim, 4, 15, 8, 1); P(look.trim, 7, 12, 2, 3);
+  if (look.beard === 'long') { P(H, 6, 13, 4, 2); P(H, 7, 15, 2, 1); }
+  P(look.skin, 3, 18); P(look.skin, 12, 18); P('#3a2418', 13, 14, 1, 5);
+  // legs & boots
+  P('#2a1d17', 5, 20, 2, 2); P('#2a1d17', 9, 20, 2, 2); P('#1a1210', 4, 22, 3, 2); P('#1a1210', 9, 22, 3, 2);
+}
+
+const STATUS = { working: ['in use', 'casting…'], waiting: ['in use', 'needs you!'], done: ['free', 'done'], idle: ['free', 'ready'] };
+
+export function renderLineup(el, agents, lookOf, onPick) {
+  const inUse = (a) => a.status === 'working' || a.status === 'waiting';
+  const sorted = [...agents].sort((a, b) => inUse(b) - inUse(a));
+  const busy = agents.filter(inUse).length;
+  el.innerHTML = `<div class="legend"><span class="dot on"></span>${busy} in use <span class="dot"></span>${agents.length - busy} available</div><div class="ledge"></div>`;
+  const ledge = el.querySelector('.ledge');
+  if (!agents.length) { ledge.innerHTML = '<span class="cap">Start Claude Code in a repo and a wizard appears here.</span>'; return; }
+  for (const a of sorted) {
+    const [kind, label] = STATUS[a.status] || STATUS.idle;
+    const d = document.createElement('button');
+    d.className = `hero ${inUse(a) ? 'busy' : 'free'} ${a.status}`;
+    d.title = `${a.repo} · ${a.branch || ''} · ${a.app || ''} ${a.term || ''}${a.message ? '\n' + a.message : ''}`;
+    d.innerHTML = `${a.status === 'waiting' ? '<span class="alert">!</span>' : ''}<canvas></canvas><span class="nm">${esc(a.repo)}</span><span class="br">${esc(a.branch || '—')}</span><span class="pill ${kind === 'free' ? 'free' : a.status}">${label}</span>`;
+    drawSprite(lookOf(a.id), d.querySelector('canvas'));
+    d.onclick = () => onPick(a.id);
+    ledge.append(d);
+  }
+}

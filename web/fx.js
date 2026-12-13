@@ -32,7 +32,7 @@ export function createFX(renderer) {
         // limited palette
         c = floor(c * levels + 0.5) / levels;
         // vignette
-        vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.7;
+        vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.35;
         gl_FragColor = vec4(c, 1.0);
       }`,
     depthTest: false, depthWrite: false,

@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { createFX } from './fx.js';
 import { addAtmosphere } from './atmos.js';
+import { LOOKS, makeWizard, animateWizard, updateSparkles } from './chars.js';
+import { renderLineup } from './lineup.js';
+import { addArchitecture } from './arch.js';
 
 const PIXEL = 3; // render at 1/PIXEL resolution, upscale with nearest-neighbour => 3D pixel art
 const canvas = document.getElementById('scene');
@@ -157,37 +160,11 @@ const flies = [];
 for (let i = 0; i < 25; i++) flies.push({ m: mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), '#fff3a0', rnd(13, 26), rnd(0.5, 4), rnd(-10, 8), garden, '#fff3a0'), p: rnd(0, 6) });
 
 // ---------- characters (original witches & wizards) ----------
-const LOOKS = [
-  { robe: '#6e1a2b', trim: '#e0b04a', hair: '#5a3520', skin: '#f1c9a5', glasses: true, long: true }, // main: brunette, glasses, maroon & gold
-  { robe: '#2f6f6a', trim: '#efe3c2', hair: '#1f1a17', skin: '#c68a5e', glasses: false, long: false },
-  { robe: '#5b3a7a', trim: '#d6b8ff', hair: '#e7c873', skin: '#f6d7bd', glasses: false, long: true },
-  { robe: '#243a66', trim: '#d08a4a', hair: '#b4532a', skin: '#f0c19c', glasses: true, long: false },
-  { robe: '#6b7f4f', trim: '#f2c4c9', hair: '#2a2a2a', skin: '#8d5a3b', glasses: false, long: true },
-];
-function makeWizard(look, parent = scene) {
-  const g = new THREE.Group(); parent.add(g);
-  const body = new THREE.Group(); g.add(body); body.scale.setScalar(1.6);
-  mesh(new THREE.ConeGeometry(0.55, 1.3, 8), look.robe, 0, 0.65, 0, body);
-  mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.12, 8), look.trim, 0, 0.5, 0, body);
-  mesh(new THREE.IcosahedronGeometry(0.34, 1), look.skin, 0, 1.45, 0, body);
-  mesh(new THREE.IcosahedronGeometry(0.37, 1), look.hair, 0, 1.52, -0.07, body);
-  if (look.long) box(0.62, 0.8, 0.25, look.hair, 0, 1.05, -0.22, body);
-  if (look.glasses) {
-    for (const dx of [-0.13, 0.13]) mesh(new THREE.TorusGeometry(0.08, 0.025, 4, 8), '#1b1b1b', dx, 1.47, 0.31, body);
-    box(0.08, 0.02, 0.02, '#1b1b1b', 0, 1.48, 0.32, body);
-  }
-  mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 10), look.robe, 0, 1.72, 0, body);
-  const hat = mesh(new THREE.ConeGeometry(0.36, 0.95, 8), look.robe, 0, 2.2, 0, body);
-  hat.rotation.z = 0.15;
-  mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 8), look.trim, 0, 1.8, 0, body);
-  const wand = box(0.05, 0.05, 0.6, '#3a2418', 0.45, 0.9, 0.25, body); wand.rotation.x = -0.5;
-  return { g, body, wand };
-}
 
 // flying witches on brooms (decor)
 const fliers = [];
 for (const [i, look] of [[0, LOOKS[2]], [1, LOOKS[3]]]) {
-  const w = makeWizard(look);
+  const w = makeWizard(look, scene);
   const broom = new THREE.Group(); w.g.add(broom);
   box(2.2, 0.1, 0.1, '#6b4426', 0, 0.35, 0, broom);
   mesh(new THREE.ConeGeometry(0.3, 0.8, 6), '#c9a24a', -1.4, 0.35, 0, broom).rotation.z = -Math.PI / 2;
@@ -197,7 +174,7 @@ for (const [i, look] of [[0, LOOKS[2]], [1, LOOKS[3]]]) {
 
 // ---------- agents ----------
 const WAYPOINTS = [[-5, -7], [5, -7], [0, -7], [-5, -1], [5, -1], [-2, 1], [2, 1], [-4, 6], [4, 6], [0, -2], [10, -3], [10, 3], [-10, -8], [10, -8]];
-const SEATS = { done: [[-3, -2.8], [3, -2.8], [0, 4.7], [-1, 4.7]], idle: [[-9.5, 7], [9.5, 7], [-8, 7]] };
+const SEATS = { done: [[-3, -2.8], [3, -2.8], [0, 4.7], [-1, 4.7]], idle: [[9.5, 7], [10.5, 5], [8, 7]] };
 const actors = new Map(); // id -> {w, look, target, idx}
 let lookIdx = 0;
 function syncActors(agents) {
@@ -206,7 +183,7 @@ function syncActors(agents) {
     let a = actors.get(ag.id);
     if (!a) {
       const look = LOOKS[lookIdx++ % LOOKS.length];
-      const w = makeWizard(look);
+      const w = makeWizard(look, scene);
       const [x, z] = pick(WAYPOINTS); w.g.position.set(x, 0, z);
       const tag = document.createElement('div'); tag.className = 'tag'; document.getElementById('labels').append(tag);
       a = { w, look, tag, target: new THREE.Vector3(x, 0, z), seat: i };
@@ -249,14 +226,7 @@ function render(st) {
   const u = st.usage?.remaining;
   document.getElementById('liquid').style.height = (u == null ? 100 : u * 100) + '%';
   document.getElementById('potion-text').textContent = u == null ? 'not set' : Math.round(u * 100) + '% left';
-  const cards = document.getElementById('cards'); cards.innerHTML = '';
-  for (const ag of st.agents) {
-    const a = actors.get(ag.id);
-    const el = document.createElement('div'); el.className = 'card ' + ag.status;
-    el.innerHTML = `<canvas></canvas><div><div class="who">${esc(ag.repo)}</div><div class="where">${esc(ag.branch || '—')} · ${esc(ag.app || '')} ${esc(ag.term || '')}</div><div class="st ${ag.status}">${LABEL[ag.status] || ag.status}${ag.message ? ' — ' + esc(ag.message) : ''}</div></div>`;
-    portrait(a.look, el.querySelector('canvas')); cards.append(el);
-  }
-  if (!st.agents.length) cards.innerHTML = '<span class="cap">Start Claude Code in a repo and it appears here.</span>';
+  renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent);
   // alert when an agent newly needs you
   const waiting = st.agents.filter((a) => a.status === 'waiting');
   const fresh = waiting.filter((a) => !prev?.agents.some((p) => p.id === a.id && p.status === 'waiting'));
@@ -306,6 +276,33 @@ else {
 }
 
 const atmos = addAtmosphere({ scene, sun, hemi, candles });
+const archUpdate = addArchitecture(scene);
+
+// ---------- click a character (3D or lineup) to zoom in and bring its terminal window to the front ----------
+const camLook = new THREE.Vector3(4, 0, -2), camHome = camLook.clone(), camOff = new THREE.Vector3(22, 26, 28);
+let focusId = null;
+function focusAgent(id) {
+  for (const a of actors.values()) a.w.focused = false;
+  focusId = id;
+  const a = id && actors.get(id); if (!a) return;
+  a.w.focused = true;
+  fetch('api/focus', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {});
+}
+function updateCamera(dt) {
+  const a = focusId && actors.get(focusId);
+  camLook.lerp(a ? a.w.g.position : camHome, Math.min(1, dt * 4));
+  camera.position.copy(camLook).add(camOff); camera.lookAt(camLook);
+  const z = a ? 2.2 : 1; if (Math.abs(camera.zoom - z) > 0.001) { camera.zoom += (z - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+canvas.addEventListener('click', (e) => {
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  let hit = null, best = Infinity;
+  for (const [id, a] of actors) { const h = ray.intersectObject(a.w.g, true)[0]; if (h && h.distance < best) { best = h.distance; hit = id; } }
+  focusAgent(hit && hit !== focusId ? hit : null);
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') focusAgent(null); });
+
 // ---------- animate ----------
 const clock = new THREE.Clock();
 const v = new THREE.Vector3();
@@ -320,7 +317,7 @@ function frame() {
     } else if (a.status === 'working') a.target.set(...xz(pick(WAYPOINTS)));
     a.w.body.position.y = moving ? Math.abs(Math.sin(t * 10)) * 0.12 : a.status === 'waiting' ? 0.4 + Math.sin(t * 4) * 0.25 : 0;
     if (a.status === 'waiting') g.rotation.y = Math.PI / 4;
-    a.w.wand.rotation.x = a.status === 'working' && !moving ? -0.5 + Math.sin(t * 8) * 0.4 : -0.5;
+    animateWizard(a.w, t, dt, moving, a.status, scene);
     // label above head
     v.copy(g.position); v.y += 4.6; v.project(camera);
     a.tag.style.left = ((v.x + 1) / 2) * innerWidth + 'px';
@@ -336,9 +333,9 @@ function frame() {
     k.k.position.set(20 + Math.cos(ang) * k.r, 0.3, -1 + Math.sin(ang) * k.r);
     k.k.rotation.y = -ang + (k.s > 0 ? -Math.PI / 2 : Math.PI / 2);
   }
-  for (const f of flies) f.m.position.y += Math.sin(t * 2 + f.p) * 0.005;
+  for (const f of flies) { f.m.position.y += Math.sin(t * 2 + f.p) * 0.005; f.m.visible = Math.sin(t * 3 + f.p * 5) > -0.3; }
   for (const c of candles) c.scale.y = 1 + Math.sin(t * 13 + c.position.x) * 0.2;
-  atmos(t); fx.render(scene, camera);
+  atmos(t); archUpdate(); updateSparkles(dt); updateCamera(dt); fx.render(scene, camera);
   requestAnimationFrame(frame);
 }
 frame();

@@ -66,8 +66,8 @@ export function addAtmosphere({ scene, sun, hemi, candles, wallZ = -10 }) {
   scene.add(dust);
 
   // day / night from the real clock (override with ?time=day|dusk|night)
-  const forced = new URLSearchParams(location.search).get('time');
-  const DAY = { bg: '#2a2135', hemi: 1.15, sun: 1.6, sunC: '#ffd7a0', glow: 0.45, shaft: 1 };
+  const tp = new URLSearchParams(location.search).get('time') || 'day'; const forced = tp === 'auto' ? null : tp; // bright day by default; ?time=auto follows the clock
+  const DAY = { bg: '#3d3350', hemi: 1.55, sun: 2.1, sunC: '#ffe2b4', glow: 0.4, shaft: 1.5 };
   const DUSK = { bg: '#2b1630', hemi: 0.8, sun: 1.0, sunC: '#ff9a6a', glow: 0.8, shaft: 0.7 };
   const NIGHT = { bg: '#0d0b1c', hemi: 0.45, sun: 0.35, sunC: '#8fa6ff', glow: 1.0, shaft: 0.35 };
   function mood() {

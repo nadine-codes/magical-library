@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { execFile } = require('child_process');
 
 const PORT = Number(process.env.PORT) || 4747;
 const WEB = path.join(__dirname, '..', 'web');
@@ -78,6 +79,11 @@ http.createServer(async (req, res) => {
     } catch (e) { res.writeHead(400).end(String(e.message)); }
     return;
   }
+  if (req.method === 'POST' && url.pathname === '/api/focus') {
+    try { const { id } = JSON.parse((await readBody(req)) || '{}'); focusTerminal(agents.get(id)); } catch {}
+    res.writeHead(204).end();
+    return;
+  }
   if (url.pathname === '/api/state') {
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(state()));
     return;
@@ -103,3 +109,37 @@ setInterval(() => {
   for (const [id, a] of agents) if (a.updated < cutoff) agents.delete(id);
   broadcast();
 }, 60e3);
+
+// Bring the agent's terminal tab to the front (macOS: iTerm2 or Terminal), found by its tty.
+function focusTerminal(a) {
+  if (!a || !/^ttys\d+$/.test(a.term || '') || process.platform !== 'darwin') return;
+  const tty = '/dev/' + a.term;
+  const iterm = `tell application "iTerm2"
+  repeat with w in windows
+    repeat with t in tabs of w
+      repeat with s in sessions of t
+        if tty of s is "${tty}" then
+          select w
+          tell t to select
+          tell s to select
+          activate
+          return
+        end if
+      end repeat
+    end repeat
+  end repeat
+end tell`;
+  const term = `tell application "Terminal"
+  repeat with w in windows
+    repeat with t in tabs of w
+      if tty of t is "${tty}" then
+        set selected of t to true
+        set index of w to 1
+        activate
+        return
+      end if
+    end repeat
+  end repeat
+end tell`;
+  execFile('osascript', ['-e', /iterm/i.test(a.app) ? iterm : term], () => {});
+}
