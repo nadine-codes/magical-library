@@ -260,8 +260,13 @@ function render(st) {
   banner.hidden = !waiting.length;
   if (waiting.length) banner.textContent = `✦ ${waiting.map((a) => `${a.repo}${a.branch ? ' (' + a.branch + ')' : ''} ${a.term || ''}`).join(', ')} needs you`;
   document.title = waiting.length ? `(${waiting.length}) Magical Library` : 'Magical Library';
-  if (fresh.length) chime();
+  if (prev && fresh.length && !muted()) chime(); // never on first load
 }
+const muted = () => localStorage.getItem("ml-muted") === "1";
+const muteBtn = document.getElementById("mute");
+const showMute = () => { muteBtn.textContent = muted() ? "🔕" : "🔔"; muteBtn.title = muted() ? "Sound off — click to turn on" : "Sound on — click to mute"; };
+muteBtn.onclick = () => { localStorage.setItem("ml-muted", muted() ? "0" : "1"); showMute(); };
+showMute();
 function chime() {
   try {
     const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain();
