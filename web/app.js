@@ -225,7 +225,7 @@ function render(st) {
   document.getElementById('spells').innerHTML = st.skills.map((s) => `<span class="spell">✦ ${esc(s)}</span>`).join('') || '<span class="cap">no skills saved</span>';
   const u = st.usage?.remaining;
   document.getElementById('liquid').style.height = (u == null ? 100 : u * 100) + '%';
-  document.getElementById('potion-text').textContent = u == null ? 'not set' : Math.round(u * 100) + '% left';
+  document.getElementById('potion-text').textContent = u == null ? 'click to set' : Math.round(u * 100) + '% left';
   renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, LOOKS);
   // alert when an agent newly needs you
   const waiting = st.agents.filter((a) => a.status === 'waiting');
@@ -264,6 +264,14 @@ function chime(f1 = 880, f2 = 1320) {
   } catch {}
 }
 
+// click the potion to set how much usage is left (see /usage in Claude Code)
+document.querySelector('.potion-row').style.cursor = 'pointer';
+document.querySelector('.potion-row').title = 'Click to set how much usage you have left';
+document.querySelector('.potion-row').onclick = () => {
+  const v = prompt('How much of your Claude usage is left? Enter a percent (check /usage in Claude Code):', lastState?.usage?.remaining != null ? Math.round(lastState.usage.remaining * 100) : '');
+  if (v === null || v.trim() === '' || isNaN(+v)) return;
+  fetch('api/usage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ remaining: +v / 100 }) });
+};
 // ---------- data: live server, or demo mode ----------
 function demo() {
   const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode — fake agents'; document.body.append(note);

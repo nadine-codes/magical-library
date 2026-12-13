@@ -9,7 +9,10 @@ const { execFile } = require('child_process');
 const PORT = Number(process.env.PORT) || 4747;
 const WEB = path.join(__dirname, '..', 'web');
 const agents = new Map(); // session_id -> agent
-let usage = { remaining: null }; // 0..1, set via POST /api/usage
+// usage left, 0..1, set via POST /api/usage (click the potion); saved so it survives restarts
+const USAGE_FILE = path.join(os.homedir(), '.claude', 'magical-library-usage.json');
+let usage = { remaining: null };
+try { usage = JSON.parse(fs.readFileSync(USAGE_FILE, 'utf8')); } catch {}
 const clients = new Set();
 
 const STATUS = {
@@ -20,9 +23,16 @@ const STATUS = {
   Stop: 'done',
 };
 
+// Real skills = folders that contain a SKILL.md (searched a few levels deep, so synced/<id>/<skill> works too).
 function skills() {
-  const dir = path.join(os.homedir(), '.claude', 'skills');
-  try { return fs.readdirSync(dir).filter((f) => !f.startsWith('.')); } catch { return []; }
+  const found = new Set();
+  const walk = (dir, depth) => {
+    let entries = []; try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    if (entries.some((e) => e.isFile() && e.name === 'SKILL.md')) { found.add(path.basename(dir)); return; }
+    if (depth > 0) for (const e of entries) if (e.isDirectory() && !e.name.startsWith('.')) walk(path.join(dir, e.name), depth - 1);
+  };
+  walk(path.join(os.homedir(), '.claude', 'skills'), 3);
+  return [...found].sort();
 }
 
 function state() {
@@ -72,7 +82,7 @@ http.createServer(async (req, res) => {
   if (req.method === 'POST' && (url.pathname === '/api/event' || url.pathname === '/api/usage')) {
     try {
       const body = JSON.parse((await readBody(req)) || '{}');
-      if (url.pathname === '/api/usage') usage = { remaining: Math.max(0, Math.min(1, Number(body.remaining))) };
+      if (url.pathname === '/api/usage') { usage = { remaining: Math.max(0, Math.min(1, Number(body.remaining))), at: Date.now() }; fs.writeFile(USAGE_FILE, JSON.stringify(usage), () => {}); }
       else handleEvent(body, req.headers);
       broadcast();
       res.writeHead(204).end();
