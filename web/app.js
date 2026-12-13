@@ -225,7 +225,7 @@ function render(st) {
   document.getElementById('spells').innerHTML = st.skills.map((s) => `<span class="spell">✦ ${esc(s)}</span>`).join('') || '<span class="cap">no skills saved</span>';
   const u = st.usage?.remaining;
   document.getElementById('liquid').style.height = (u == null ? 100 : u * 100) + '%';
-  if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : Math.round(u * 100) + '% left';
+  if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : st.usage.source === 'claude' ? [st.usage.week != null && Math.round(st.usage.week * 100) + '% weekly', st.usage.five != null && Math.round(st.usage.five * 100) + '% 5h'].filter(Boolean).join(' · ') : Math.round(u * 100) + '% left';
   renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, LOOKS);
   // alert when an agent newly needs you
   const waiting = st.agents.filter((a) => a.status === 'waiting');

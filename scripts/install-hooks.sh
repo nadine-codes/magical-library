@@ -19,6 +19,9 @@ for (const ev of ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'Notificatio
   list.push({ matcher: '', hooks: [{ type: 'command', command: hook }] });
   added++;
 }
+const sl = require('path').join(require('path').dirname(hook), 'statusline.js');
+if (!s.statusLine) { s.statusLine = { type: 'command', command: 'node ' + sl }; console.log('Magical Library: added status line (feeds the usage potion)'); }
+else if (!String(s.statusLine.command || '').includes('statusline.js')) console.log('Magical Library: you already have a status line, left it alone (potion stays click-to-set)');
 fs.writeFileSync(file, JSON.stringify(s, null, 2) + '\n');
 console.log(`Magical Library: added ${added} hook(s); backup at ~/.claude/settings.json.bak-magical-library`);
 JS

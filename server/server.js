@@ -89,6 +89,20 @@ http.createServer(async (req, res) => {
     } catch (e) { res.writeHead(400).end(String(e.message)); }
     return;
   }
+  if (req.method === 'POST' && url.pathname === '/api/limits') { // from hooks/statusline.js: Claude Code's rate_limits
+    try {
+      const rl = JSON.parse((await readBody(req)) || '{}');
+      const left = (w) => (w && w.used_percentage != null ? Math.max(0, Math.min(1, 1 - w.used_percentage / 100)) : null);
+      const week = left(rl.seven_day), five = left(rl.five_hour);
+      if (week != null || five != null) {
+        usage = { remaining: week ?? five, week, five, weekResets: rl.seven_day?.resets_at ?? null, fiveResets: rl.five_hour?.resets_at ?? null, source: 'claude', at: Date.now() };
+        fs.writeFile(USAGE_FILE, JSON.stringify(usage), () => {});
+        broadcast();
+      }
+    } catch {}
+    res.writeHead(204).end();
+    return;
+  }
   if (req.method === 'POST' && url.pathname === '/api/focus') {
     try { const { id } = JSON.parse((await readBody(req)) || '{}'); focusTerminal(agents.get(id)); } catch {}
     res.writeHead(204).end();

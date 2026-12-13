@@ -7,7 +7,7 @@ A live **dashboard for your AI coding agents** (Claude Code, Codex, ...): see ev
 Each terminal window running an agent becomes a little witch or wizard. When an agent is working they wander the cathedral library; when one finishes or needs you ("Want to commit and push?") they float up with a glowing marker labelled with **the repo, branch and terminal** — so you know exactly which window is asking.
 
 - **Bookshelf (top left):** your repos are the books.
-- **Potion:** how much of your usage budget is left.
+- **Potion:** how much of your Claude plan usage is left (weekly and 5-hour), read live from Claude Code's status line. Click it to set a value by hand if you use your own status line.
 - **Spells:** your saved skills.
 - **Characters (bottom left):** one per agent window, with a status: `working`, `waiting on you`, `done`.
 - **Out back:** a secret garden with a koi pond.
