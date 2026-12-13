@@ -353,7 +353,7 @@ function render(st) {
 }
 const muted = () => localStorage.getItem("ml-muted") === "1";
 const muteBtn = document.getElementById("mute");
-const showMute = () => { muteBtn.textContent = muted() ? "🔕" : "🔔"; muteBtn.title = muted() ? "Sound off. Click to turn on" : "Sound on. Click to mute"; };
+const showMute = () => { muteBtn.innerHTML = "<span>🔔</span> Chimes"; muteBtn.classList.toggle("off", muted()); muteBtn.title = muted() ? "Chimes off. Click to turn on" : "Chimes on. Click to turn off"; };
 muteBtn.onclick = () => { localStorage.setItem("ml-muted", muted() ? "0" : "1"); showMute(); };
 showMute();
 // Browsers block sound until the page has been clicked once since loading: keep one AudioContext, unlock it on first click.
@@ -392,35 +392,12 @@ soundHint.addEventListener('click', (e) => {
   unlockCheck();
 });
 function unlockAudio() { try { ac ||= new AudioContext(); ac.resume(); if (splashDone) setMusic(musicOn()); } catch {} }
-// ---------- background music: an original music-box lullaby composed in code, loops forever ----------
+// ---------- background music: "Castle Chime Dreams" by turning_pages (Pixabay, free to use), looping ----------
 const musicOn = () => localStorage.getItem('ml-music') !== '0';
-let musicGain = null, musicTimer = null, musicStep = 0, musicNext = 0;
-const CHORDS = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2], [0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, 2, 5]]; // I vi IV V, twice
-const MELODY = [12, 16, 19, 16, 9, 12, 16, 12, 5, 9, 12, 9, 7, 11, 14, 11, 16, 19, 24, 19, 12, 16, 21, 16, 9, 12, 17, 12, 7, 14, 17, 19]; // four notes per bar
-function note(semi, t, dur, vol, type = 'sine') {
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.value = 261.63 * 2 ** (semi / 12);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(musicGain); o.start(t); o.stop(t + dur + 0.05);
-}
-function scheduleMusic() {
-  while (musicNext < ac.currentTime + 0.6) {
-    const bar = Math.floor(musicStep / 4) % CHORDS.length, beat = musicStep % 4, t = musicNext;
-    if (beat === 0) for (const n of CHORDS[bar]) note(n - 12, t, 2.6, 0.035, 'triangle'); // soft chord
-    note(MELODY[musicStep % MELODY.length], t, 1.1, 0.05); // music-box melody
-    if (beat === 2) note(CHORDS[bar][0] + 24, t + 0.33, 0.8, 0.015); // twinkle
-    musicStep++; musicNext += 0.66;
-  }
-}
-function setMusic(on) {
-  if (!ac) return;
-  if (!musicGain) { musicGain = ac.createGain(); musicGain.connect(ac.destination); }
-  musicGain.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, 0.3);
-  if (on && !musicTimer) { musicNext = ac.currentTime + 0.2; musicTimer = setInterval(scheduleMusic, 200); scheduleMusic(); }
-  if (!on && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-}
+const music = new Audio('music/castle-chime-dreams.mp3'); music.loop = true; music.volume = 0.35;
+function setMusic(on) { if (on) music.play().catch(() => {}); else music.pause(); }
 const musicBtn = document.getElementById('music');
-const showMusic = () => { musicBtn.textContent = '♫'; musicBtn.classList.toggle('off', !musicOn()); musicBtn.title = musicOn() ? 'Music on. Click to turn off' : 'Music off. Click to turn on'; };
+const showMusic = () => { musicBtn.innerHTML = '<span>♫</span> Music'; musicBtn.classList.toggle('off', !musicOn()); musicBtn.title = musicOn() ? 'Music on. Click to turn off' : 'Music off. Click to turn on'; };
 musicBtn.onclick = () => { localStorage.setItem('ml-music', musicOn() ? '0' : '1'); showMusic(); unlockAudio(); setMusic(musicOn()); };
 showMusic();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlockAudio);

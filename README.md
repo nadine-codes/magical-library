@@ -54,6 +54,10 @@ If no agent has used a skill yet, the row reads "no spells cast yet".
 
 Claude Code hooks (`SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `SessionEnd`) run `hooks/report.sh`, which posts the session id, repo folder, git branch and terminal to the local server. The server keeps the state and streams it to the page over Server-Sent Events. The page draws the library with three.js.
 
+## Credits
+
+Background music: "Castle Chime Dreams" by turning_pages, from [Pixabay](https://pixabay.com/music/) (Pixabay Content License, free to use). Everything else, including all art, is drawn in code in this repo.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
