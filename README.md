@@ -14,7 +14,7 @@ Each terminal window running an agent becomes a little witch or wizard. When an 
 - **Characters (bottom left):** one per agent window, with a status: `working`, `waiting on you`, `done`.
 - **Out back:** a secret garden with a koi pond.
 
-![Familiars, books, spells, and usage potion](magicallibraryfamiliarsbookpotion.jpg)
+<img width="3006" height="1598" alt="magicallibraryfamiliarsbookpotion" src="https://github.com/user-attachments/assets/92b51d7b-37c2-4728-830b-8acef1681a1c" />
 
 ## Install
 
