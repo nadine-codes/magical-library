@@ -63,7 +63,7 @@ box(6, 0.34, 14, '#6e1a2b', 0, -0.11, -1);
 // back wall with arches + rose window
 const WALL = '#cdbb9c';
 box(24, 12, 1, WALL, 0, 6, FLOOR.z0 - 0.5);
-box(1, 12, 18, WALL, FLOOR.x0 - 0.5, 6, -1);
+box(1, 12, FLOOR.z1 - FLOOR.z0, WALL, FLOOR.x0 - 0.5, 6, (FLOOR.z0 + FLOOR.z1) / 2);
 for (let x = -9; x <= 9; x += 6) { // pillars
   box(1.4, 12, 1.4, '#b9a585', x, 6, FLOOR.z0 + 0.3);
   box(1.8, 0.6, 1.8, '#a89474', x, 12, FLOOR.z0 + 0.3);
@@ -178,9 +178,29 @@ for (let i = 0; i < 110; i++) {
 // ---------- the wider world: forest ground, a stone courtyard out front, trees all around ----------
 box(240, 0.4, 240, '#3a6431', 10, -0.45, 5).castShadow = false;
 const court = new THREE.Group(); scene.add(court); court.position.x = 14; // front right, in front of library and garden
-box(26, 0.3, 14, '#cbb89a', 0, -0.15, 21, court).castShadow = false; // flagstones
-for (let x = -12; x < 13; x += 2) for (let z = 14.5; z < 28; z += 2) if ((x + z) % 4 === 0) box(1.9, 0.31, 1.9, '#d8c7a8', x + 1, -0.14, z, court).castShadow = false;
-mesh(new THREE.CylinderGeometry(4.2, 4.2, 0.34, 20), '#a8957a', 0, -0.1, 20.5, court); // round mosaic
+box(26, 0.3, 14, '#8f8070', 0, -0.15, 21, court).castShadow = false; // grout
+{ // cobblestones, slightly varied in size and colour
+  const STONES = ['#d9c8a8', '#cfbb98', '#e3d4b6', '#c4ae8a', '#d6c0a0', '#bfae96'];
+  const N = 26 * 14 * 2, im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.32, 1), new THREE.MeshLambertMaterial(), N);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(); let n = 0;
+  for (let x = -12.75; x < 13; x += 1.5) for (let z = 14.4; z < 28; z += 1.05) {
+    const ox = (Math.round(z / 1.05) % 2) * 0.75; // running bond
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(-0.06, 0.06));
+    m4.compose(new THREE.Vector3(x + ox, -0.14, z), q, new THREE.Vector3(rnd(1.25, 1.4), 1, rnd(0.85, 0.95)));
+    im.setMatrixAt(n, m4); im.setColorAt(n, col.set(pick(STONES))); n++;
+  }
+  im.count = n; im.receiveShadow = true; court.add(im);
+}
+for (const z of [14.1, 27.9]) box(26.4, 0.4, 0.5, '#a8957a', 0, -0.1, z, court); // carved border
+for (const x of [-13.1, 13.1]) box(0.5, 0.4, 14.3, '#a8957a', x, -0.1, 21, court);
+for (let i = 0; i < 40; i++) box(rnd(0.2, 0.5), 0.33, rnd(0.2, 0.5), pick(['#6f9a52', '#7fa95e']), rnd(-12.5, 12.5), -0.13, rnd(14.5, 27.5), court); // moss between stones
+for (const [x0, z] of [[-12, 27.2], [2, 27.2]]) { // flower beds along the far edge
+  box(10, 0.5, 1, '#7a5236', x0 + 5, 0.25, z, court);
+  for (let i = 0; i < 18; i++) box(0.3, rnd(0.3, 0.6), 0.3, pick(FLOWERS.concat(['#5f9e48', '#5f9e48'])), x0 + 0.3 + i * 0.53, 0.6, z + rnd(-0.25, 0.25), court);
+}
+mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.33, 24), '#6e6052', 0, -0.11, 20.5, court);
+for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2; box(0.9, 0.36, 0.5, k % 2 ? '#e3d4b6' : '#c9973c', Math.cos(a) * 4.3, -0.09, 20.5 + Math.sin(a) * 4.3, court).rotation.y = -a; }
+mesh(new THREE.CylinderGeometry(3.9, 3.9, 0.34, 20), '#a8957a', 0, -0.1, 20.5, court); // round mosaic
 mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.36, 20), '#8f7f6a', 0, -0.09, 20.5, court);
 for (let k = 0; k < 8; k++) { const p = box(0.5, 0.38, 3.2, k % 2 ? '#c9973c' : '#6e1a2b', 0, -0.08, 20.5, court); p.rotation.y = (k / 8) * Math.PI; }
 mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.4, 12), '#e0b04a', 0, -0.06, 20.5, court, '#7a5a10');
@@ -499,7 +519,8 @@ function updateCamera(dt) {
   const z = a ? 2.2 : userZoom; if (Math.abs(camera.zoom - z) > 0.001) { camera.zoom += (z - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
 }
 // drag to look around, scroll / pinch to zoom, Esc to reset
-let userZoom = 1, drag = null, dragged = false;
+const START_ZOOM = 1.45; let userZoom = START_ZOOM, drag = null, dragged = false;
+camHome.set(1, 0, 2); camLook.copy(camHome);
 const HOME = camHome.clone(), right = new THREE.Vector3(), up = new THREE.Vector3();
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; dragged = false; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
@@ -516,7 +537,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerup', () => { drag = null; });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); userZoom = Math.max(0.6, Math.min(2.5, userZoom * Math.exp(-e.deltaY * 0.0015))); }, { passive: false });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !focusId) { camHome.copy(HOME); userZoom = 1; } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !focusId) { camHome.copy(HOME); userZoom = START_ZOOM; } });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 canvas.addEventListener('click', (e) => {
   if (dragged) { dragged = false; return; } // end of a drag, not a click
