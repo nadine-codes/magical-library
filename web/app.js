@@ -332,3 +332,13 @@ function frame() {
   requestAnimationFrame(frame);
 }
 frame();
+
+// ---------- ?record=<url>: capture ~6s of the scene and POST it (used to make preview clips) ----------
+const recTo = new URLSearchParams(location.search).get('record');
+if (recTo) {
+  const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/webm' });
+  const parts = [];
+  rec.ondataavailable = (e) => parts.push(e.data);
+  rec.onstop = () => fetch(recTo, { method: 'POST', mode: 'no-cors', body: new Blob(parts, { type: 'text/plain' }) });
+  setTimeout(() => { rec.start(); setTimeout(() => rec.stop(), 6000); }, 1500);
+}
