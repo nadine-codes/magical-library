@@ -1,6 +1,6 @@
 # Magical Library
 
-**Live demo:** https://magical-library-six.vercel.app (fake familiars; install it to see your own)
+**Live demo:** https://magicallibrary.vercel.app (fake familiars; install it to see your own)
 
 A live **dashboard for your AI coding agents** (Claude Code, Codex, ...): see every agent window you have open, which repo and branch it is in, and which one needs you. It is drawn as a cozy pixel-art wizard library you can leave open on a second monitor.
 
