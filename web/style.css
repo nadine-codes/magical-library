@@ -79,3 +79,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 .ledge { gap: 0; padding-left: 2px; padding-right: 2px; }
 .hero { flex: 0 0 62px; }
 .hero .nm, .hero .br { max-width: 60px; }
+/* not open: medium grey, 70% opacity */
+.hero.free canvas { filter: grayscale(.5); opacity: .7; }
