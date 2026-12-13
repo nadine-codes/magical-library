@@ -232,7 +232,7 @@ function portrait(look, cv) {
   if (look.glasses) { P('#111', 3, 6, 1, 1); P('#111', 6, 6, 1, 1); P('#111', 4, 6, 2, 1); }
   P(look.robe, 3, 8, 4, 4); P(look.trim, 4, 9, 2, 1);
 }
-const LABEL = { working: 'working…', waiting: 'waiting on you', done: 'done — your turn', idle: 'ready' };
+const LABEL = { working: 'working…', waiting: 'waiting on you', done: 'done', idle: 'ready' };
 let lastState = null;
 function render(st) {
   const prev = lastState; lastState = st;
