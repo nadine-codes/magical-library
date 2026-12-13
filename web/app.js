@@ -18,7 +18,7 @@ scene.fog = new THREE.Fog('#1a1220', 40, 80);
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 camera.position.set(26, 26, 26);
-camera.lookAt(2, 0, 3);
+camera.lookAt(5, 0, 6);
 
 function resize() {
   const w = innerWidth, h = innerHeight, view = 17;
@@ -119,9 +119,9 @@ function table(x, z) {
   for (const dx of [-1.1, 1.1]) for (const dz of [-1, 1]) {
     box(0.9, 0.7, 0.9, '#4a2e1e', x + dx, 0.35, z + dz * 2.1); box(0.9, 0.12, 0.9, '#6e1a2b', x + dx, 0.76, z + dz * 2.1);
     DESK_SEATS.push({ x: x + dx, z: z + dz * 1.95, face: dz > 0 ? Math.PI : 0 });
-    box(0.8, 0.06, 0.55, '#f1e4c4', x + dx, 1.58, z + dz * 0.6); // an open book at every place
+    if (Math.random() < 0.5) box(0.5, 0.05, 0.7, '#f1e4c4', x + dx, 1.58, z + dz * 0.55).rotation.y = rnd(-0.25, 0.25); // a sheet of paper at some places
   }
-  box(0.9, 0.08, 0.6, '#f1e4c4', x - 0.5, 1.6, z);
+  if (Math.random() < 0.5) box(0.9, 0.08, 0.6, '#f1e4c4', x - 0.5, 1.6, z);
   box(0.16, 0.5, 0.16, '#ffe27a', x + 0.9, 1.8, z).material = new THREE.MeshBasicMaterial({ color: '#ffe27a' }); box(0.04, 0.1, 0.04, '#2a1a10', x + 0.9, 2.08, z);
   const f = mesh(new THREE.ConeGeometry(0.1, 0.25, 5), '#ffcf5a', x + 0.9, 2.15, z, scene, '#ffb030');
   candles.push(f);
@@ -160,13 +160,48 @@ function tree(x, z, s = 1) {
   for (const [dx, dy, dz, r] of [[0, 3, 0, 1.6], [0.8, 2.5, 0.4, 1.1], [-0.7, 2.6, -0.3, 1.2], [0, 4, 0, 1.1]])
     mesh(new THREE.IcosahedronGeometry(r * s, 0), pick(['#3f7d3a', '#4d9443', '#356b31']), x + dx * s, dy * s, z + dz * s, garden);
 }
-tree(24, -8, 1.2); tree(27, 6, 1); tree(15, -9, 0.9); tree(16, 8, 1.1); tree(31, -12, 1.3); tree(31, 11, 1.2); tree(30, -2, 1); tree(20, 12, 0.9); tree(22, -13, 1);
+tree(24, -8, 1.2); tree(27, 6, 1); tree(15, -9, 0.9); tree(16, 8, 1.1); tree(31, -12, 1.3); { // round stone hut with a tiled cone roof
+  const hx = 29, hz = 10;
+  mesh(new THREE.CylinderGeometry(2.6, 2.8, 4.5, 12), '#b39a7c', hx, 2.25, hz, garden);
+  for (let i = 0; i < 18; i++) { const a = rnd(0, Math.PI * 2), y = rnd(0.4, 4.2); box(0.5, 0.3, 0.2, pick(['#9c8466', '#c4ab8a', '#8a7358']), hx + Math.cos(a) * 2.72, y, hz + Math.sin(a) * 2.72, garden).rotation.y = -a + Math.PI / 2; }
+  mesh(new THREE.ConeGeometry(3.4, 3.2, 12), '#b5563a', hx, 6.1, hz, garden); mesh(new THREE.ConeGeometry(3.45, 0.6, 12), '#8f3f2a', hx, 4.7, hz, garden);
+  box(1.1, 2, 0.3, '#5a3a24', hx - 1.9, 1, hz - 1.9, garden).rotation.y = Math.PI / 4; // door
+  box(0.8, 0.8, 0.2, '#9fd0e8', hx - 2.6, 3, hz + 0.6, garden).rotation.y = Math.PI / 2; // window
+  box(0.5, 1.4, 0.5, '#8a7358', hx + 1, 7.4, hz + 0.4, garden); // chimney
+} tree(30, -2, 1); tree(20, 12, 0.9); tree(22, -13, 1);
 const FLOWERS = ['#d65a9e', '#8a6bd1', '#f2f2f2', '#e0b04a', '#e85d5d'];
 for (let i = 0; i < 110; i++) {
   const x = rnd(13.5, 33), z = rnd(-14, 14);
   if (Math.hypot(x - 20, z + 1) < 5) continue;
   box(0.25, 0.25, 0.25, pick(FLOWERS), x, 0.25, z, garden);
 }
+// ---------- the wider world: forest ground, a stone courtyard out front, trees all around ----------
+box(240, 0.4, 240, '#3a6431', 10, -0.45, 5).castShadow = false;
+const court = new THREE.Group(); scene.add(court); court.position.x = 14; // front right, in front of library and garden
+box(26, 0.3, 14, '#cbb89a', 0, -0.15, 21, court).castShadow = false; // flagstones
+for (let x = -12; x < 13; x += 2) for (let z = 14.5; z < 28; z += 2) if ((x + z) % 4 === 0) box(1.9, 0.31, 1.9, '#d8c7a8', x + 1, -0.14, z, court).castShadow = false;
+mesh(new THREE.CylinderGeometry(4.2, 4.2, 0.34, 20), '#a8957a', 0, -0.1, 20.5, court); // round mosaic
+mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.36, 20), '#8f7f6a', 0, -0.09, 20.5, court);
+for (let k = 0; k < 8; k++) { const p = box(0.5, 0.38, 3.2, k % 2 ? '#c9973c' : '#6e1a2b', 0, -0.08, 20.5, court); p.rotation.y = (k / 8) * Math.PI; }
+mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.4, 12), '#e0b04a', 0, -0.06, 20.5, court, '#7a5a10');
+for (const [x, z, r] of [[-8, 17, Math.PI / 2], [8, 17, Math.PI / 2], [-8, 24, Math.PI / 2], [8, 24, Math.PI / 2]]) { // benches
+  const b = box(2.4, 0.25, 0.8, '#5b4a6e', x, 0.75, z, court); b.rotation.y = r; box(0.25, 0.75, 0.6, '#3d3350', x, 0.37, z - 0.9, court); box(0.25, 0.75, 0.6, '#3d3350', x, 0.37, z + 0.9, court);
+}
+for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5, 15]]) { // topiaries in planters
+  box(1.2, 0.6, 1.2, '#9c8a70', x, 0.3, z, court);
+  for (let i = 0; i < 3; i++) mesh(new THREE.ConeGeometry(0.75 - i * 0.18, 1.1, 7), pick(['#3f7d3a', '#4d9443']), x, 1.1 + i * 0.7, z, court);
+}
+for (const [x, z] of [[-13, 28], [13, 28]]) { box(0.3, 3.2, 0.3, '#3d3350', x, 1.6, z, court); box(0.7, 0.7, 0.7, '#fff0b0', x, 3.4, z, court).material = mat('#fff0b0', '#ffcf5a'); }
+// forest all around, so the world fills the screen
+for (let i = 0; i < 70; i++) {
+  const x = rnd(-45, 65), z = rnd(-45, 55);
+  if (x > -16 && x < 36 && z > -18 && z < 31) continue; // keep the library, courtyard and garden clear
+  const s = rnd(1.1, 2.2), m = new THREE.Group(); scene.add(m); m.position.set(x, 0, z);
+  box(0.6 * s, 2.5 * s, 0.6 * s, '#5a3a24', 0, 1.25 * s, 0, m);
+  for (const [dx, dy, dz, r] of [[0, 3, 0, 1.6], [0.8, 2.5, 0.4, 1.1], [-0.7, 2.6, -0.3, 1.2], [0, 4, 0, 1.1]])
+    mesh(new THREE.IcosahedronGeometry(r * s, 0), pick(['#3f7d3a', '#4d9443', '#356b31', '#2f5e2c']), dx * s, dy * s, dz * s, m);
+}
+for (let i = 0; i < 120; i++) { const x = rnd(-30, 50), z = rnd(-30, 45); if (x > -14 && x < 34 && z > -16 && z < 29) continue; box(0.3, 0.3, 0.3, pick(FLOWERS), x, -0.15, z); }
 // fireflies
 const flies = [];
 for (let i = 0; i < 25; i++) flies.push({ m: mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), '#fff3a0', rnd(13, 26), rnd(0.5, 4), rnd(-10, 8), garden, '#fff3a0'), p: rnd(0, 6) });
@@ -190,6 +225,7 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const ROUTES = { // how to walk into (and back out of) each zone
   balcony: [V3(-2.4, 0, 7.15), V3(-9.4, 5.4, 7.15), V3(-10.4, 5.4, 6.2)],
   garden: [V3(11, 0, -1), V3(14.5, 0, -1)],
+  courtyard: [V3(7, 0, 13.5)],
 };
 function go(a, zone, dest, sit = null) { // queue a path from wherever the familiar is to dest
   const path = [];
@@ -201,6 +237,7 @@ function trip(a) { // a working familiar picks somewhere new to walk
   const r = Math.random();
   if (r < 0.25) go(a, 'balcony', V3(-10.4, 5.4, rnd(-8, 4)));
   else if (r < 0.45) { const t = rnd(0, Math.PI * 2); go(a, 'garden', V3(20 + Math.cos(t) * 5.6, 0, -1 + Math.sin(t) * 5.6)); }
+  else if (r < 0.65) { const t = rnd(0, Math.PI * 2); go(a, 'courtyard', V3(14 + Math.cos(t) * 5.5, 0, 20.5 + Math.sin(t) * 4.5)); }
   else go(a, 'floor', V3(...xz(pick(WAYPOINTS))));
 }
 const seatFor = (i) => DESK_SEATS[i % DESK_SEATS.length];
@@ -446,7 +483,7 @@ const atmos = addAtmosphere({ scene, sun, hemi, candles });
 const archUpdate = addArchitecture(scene);
 
 // ---------- click a character (3D or lineup) to zoom in and bring its terminal window to the front ----------
-const camLook = new THREE.Vector3(2, 0, 3), camHome = camLook.clone(), camOff = new THREE.Vector3(22, 26, 28);
+const camLook = new THREE.Vector3(5, 0, 6), camHome = camLook.clone(), camOff = new THREE.Vector3(22, 26, 28);
 let focusId = null;
 function focusAgent(id) {
   for (const a of actors.values()) a.w.focused = false;

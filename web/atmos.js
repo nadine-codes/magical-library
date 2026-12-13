@@ -69,9 +69,9 @@ export function addAtmosphere({ scene, sun, hemi, candles, wallZ = -10 }) {
 
   // day / night from the real clock (override with ?time=day|dusk|night)
   const tp = new URLSearchParams(location.search).get('time') || 'day'; const forced = tp === 'auto' ? null : tp; // bright day by default; ?time=auto follows the clock
-  const DAY = { bg: '#3d3350', hemi: 1.55, sun: 2.1, sunC: '#ffe2b4', glow: 0.4, shaft: 1.5 };
-  const DUSK = { bg: '#2b1630', hemi: 0.8, sun: 1.0, sunC: '#ff9a6a', glow: 0.8, shaft: 0.7 };
-  const NIGHT = { bg: '#0d0b1c', hemi: 0.45, sun: 0.35, sunC: '#8fa6ff', glow: 1.0, shaft: 0.35 };
+  const DAY = { bg: '#2c4a30', hemi: 1.55, sun: 2.1, sunC: '#ffe2b4', glow: 0.4, shaft: 1.5 };
+  const DUSK = { bg: '#28302a', hemi: 0.8, sun: 1.0, sunC: '#ff9a6a', glow: 0.8, shaft: 0.7 };
+  const NIGHT = { bg: '#0c1612', hemi: 0.45, sun: 0.35, sunC: '#8fa6ff', glow: 1.0, shaft: 0.35 };
   function mood() {
     if (forced) return { day: DAY, dusk: DUSK, night: NIGHT }[forced] || DAY;
     const h = new Date().getHours();
