@@ -496,10 +496,30 @@ function updateCamera(dt) {
   const a = focusId && actors.get(focusId);
   camLook.lerp(a ? a.w.g.position : camHome, Math.min(1, dt * 4));
   camera.position.copy(camLook).add(camOff); camera.lookAt(camLook);
-  const z = a ? 2.2 : 1; if (Math.abs(camera.zoom - z) > 0.001) { camera.zoom += (z - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+  const z = a ? 2.2 : userZoom; if (Math.abs(camera.zoom - z) > 0.001) { camera.zoom += (z - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
 }
+// drag to look around, scroll / pinch to zoom, Esc to reset
+let userZoom = 1, drag = null, dragged = false;
+const HOME = camHome.clone(), right = new THREE.Vector3(), up = new THREE.Vector3();
+canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; dragged = false; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) < 5) return;
+  if (!dragged && focusId) focusAgent(null);
+  dragged = true; drag = { x: e.clientX, y: e.clientY };
+  const k = (2 * 17 / camera.zoom) / innerHeight;
+  right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
+  camHome.addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+  camHome.x = Math.max(-25, Math.min(40, camHome.x)); camHome.z = Math.max(-25, Math.min(40, camHome.z));
+  camLook.copy(camHome);
+});
+addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); userZoom = Math.max(0.6, Math.min(2.5, userZoom * Math.exp(-e.deltaY * 0.0015))); }, { passive: false });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !focusId) { camHome.copy(HOME); userZoom = 1; } });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 canvas.addEventListener('click', (e) => {
+  if (dragged) { dragged = false; return; } // end of a drag, not a click
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   let hit = null, best = Infinity;
   for (const [id, a] of actors) { const h = ray.intersectObject(a.w.g, true)[0]; if (h && h.distance < best) { best = h.distance; hit = id; } }

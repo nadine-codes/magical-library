@@ -227,3 +227,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 .panel::before { --gem: radial-gradient(circle, #fff3c0 0 1.5px, #e0b04a 1.5px 3.5px, #7a5a10 3.5px 4.5px, transparent 5px); }
 #party { overflow: visible; max-height: none; }
 .ledge { overflow: hidden; }
+canvas { cursor: grab; } canvas:active { cursor: grabbing; }
