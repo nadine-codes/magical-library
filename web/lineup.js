@@ -13,7 +13,7 @@ export function drawSprite(look, cv) {
   const H = look.hair, hs = look.hairStyle, R = look.robe;
   // hat
   if (look.hat === 'pointy') { P(R, 7, 0, 2, 1); P(R, 6, 1, 4, 1); P(R, 6, 2, 4, 1); P(R, 5, 3, 6, 1); P(look.trim, 4, 4, 8, 1); P(R, 2, 5, 12, 1); }
-  if (look.hat === 'wide') { P(R, 5, 2, 6, 2); P(look.trim, 5, 4, 6, 1); P(R, 1, 5, 14, 1); }
+  if (look.hat === 'wide') { P(R, 10, 0, 2, 1); P(R, 9, 1, 2, 1); P(R, 7, 2, 4, 1); P(R, 6, 3, 5, 1); P(look.trim, 5, 4, 7, 1); P(R, 2, 5, 12, 1); P(R, 1, 6, 2, 1); P(R, 13, 6, 2, 1); } // crooked witch hat, drooping brim
   if (look.hat === 'hood') { P(R, 3, 3, 10, 3); P(R, 2, 5, 2, 7); P(R, 12, 5, 2, 7); }
   // hair top / back
   if (hs !== 'bald' && look.hat !== 'hood') P(H, 4, 5, 8, 2);

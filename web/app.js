@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createFX } from './fx.js';
 import { addAtmosphere } from './atmos.js';
 import { LOOKS, makeWizard, animateWizard, updateSparkles } from './chars.js';
-import { renderLineup } from './lineup.js';
+import { renderLineup, drawSprite } from './lineup.js';
 import { addArchitecture } from './arch.js';
 
 const PIXEL = 3; // render at 1/PIXEL resolution, upscale with nearest-neighbour => 3D pixel art
@@ -177,12 +177,14 @@ const WAYPOINTS = [[-5, -7], [5, -7], [0, -7], [-5, -1], [5, -1], [-2, 1], [2, 1
 const SEATS = { done: [[-3, -2.8], [3, -2.8], [0, 4.7], [-1, 4.7]], idle: [[9.5, 7], [10.5, 5], [8, 7]] };
 const actors = new Map(); // id -> {w, look, target, idx}
 let lookIdx = 0;
+const mainIdx = () => Math.min(LOOKS.length - 1, Math.max(0, +localStorage.getItem('ml-main') || 0));
+const lookOrder = () => [LOOKS[mainIdx()], ...LOOKS.filter((_, i) => i !== mainIdx())];
 function syncActors(agents) {
   for (const [id, a] of actors) if (!agents.find((x) => x.id === id)) { scene.remove(a.w.g); actors.delete(id); a.tag.remove(); }
   agents.forEach((ag, i) => {
     let a = actors.get(ag.id);
     if (!a) {
-      const look = LOOKS[lookIdx++ % LOOKS.length];
+      const look = lookOrder()[lookIdx++ % LOOKS.length];
       const w = makeWizard(look, scene);
       const [x, z] = pick(WAYPOINTS); w.g.position.set(x, 0, z);
       const tag = document.createElement('div'); tag.className = 'tag'; document.getElementById('labels').append(tag);
@@ -227,7 +229,7 @@ function render(st) {
   const u = st.usage?.remaining;
   drawPotion(document.getElementById('potion'), u == null ? 0 : 1 - u);
   if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : st.usage.source === 'claude' ? [st.usage.week != null && Math.round((1 - st.usage.week) * 100) + '% week', st.usage.five != null && Math.round((1 - st.usage.five) * 100) + '% session'].filter(Boolean).join(' · ') : Math.round((1 - u) * 100) + '% used';
-  renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, LOOKS);
+  renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, lookOrder());
   // alert when an agent newly needs you
   const waiting = st.agents.filter((a) => a.status === 'waiting');
   const fresh = waiting.filter((a) => !prev?.agents.some((p) => p.id === a.id && p.status === 'waiting'));
@@ -246,15 +248,34 @@ muteBtn.onclick = () => { localStorage.setItem("ml-muted", muted() ? "0" : "1");
 showMute();
 // Browsers block sound until the page has been clicked once since loading: keep one AudioContext, unlock it on first click.
 let ac = null;
-const soundHint = document.createElement('div'); soundHint.id = 'sound-hint'; soundHint.innerHTML = '<div class="sound-card"><h2>✦ Welcome to the Magical Library ✦</h2><p>The candles are lit and your wizards are gathering. Each one tends a spellbook of code. When a wizard finishes a spell or needs your word, a little chime will ring.</p><button id="sound-on">✨ Let the chimes ring</button><button id="sound-off" class="link">wander in silence</button></div>';
-soundHint.addEventListener('click', (e) => { if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); showMute(); soundHint.hidden = true; } }); document.body.append(soundHint);
-function unlockAudio() {
-  try { ac ||= new AudioContext(); ac.resume(); } catch {}
-  soundHint.hidden = (ac?.state === 'running' && !location.search.includes('soundprompt')) || muted() || location.search.includes('nosplash');
+const soundHint = document.createElement('div'); soundHint.id = 'sound-hint';
+soundHint.innerHTML = '<div class="sound-card"><h2>✦ Welcome to the Magical Library ✦</h2><p>The candles are lit and your wizards are gathering. Each one tends a spellbook of code. When a wizard finishes a spell or needs your word, a little chime will ring.</p><h3>Choose your character</h3><div class="pick"></div><div class="pick-name"></div><button id="sound-on">✨ Let the chimes ring</button><button id="sound-off" class="link">wander in silence</button></div>';
+document.body.append(soundHint);
+let splashDone = location.search.includes('nosplash');
+function drawPicker() {
+  const box = soundHint.querySelector('.pick'); box.innerHTML = '';
+  LOOKS.forEach((L, i) => {
+    const b = document.createElement('button'); b.className = 'pick-one' + (i === mainIdx() ? ' on' : ''); b.title = L.name;
+    b.append(document.createElement('canvas')); drawSprite(L, b.firstChild);
+    b.onclick = () => { localStorage.setItem('ml-main', i); drawPicker(); recastActors(); };
+    box.append(b);
+  });
+  soundHint.querySelector('.pick-name').textContent = LOOKS[mainIdx()].name + (mainIdx() === 0 ? ' — the keeper of the library' : ' joins as your main familiar');
 }
+function recastActors() { // re-assign looks so the chosen character comes first
+  for (const a of actors.values()) { scene.remove(a.w.g); a.tag.remove(); }
+  actors.clear(); lookIdx = 0; if (lastState) render(lastState);
+}
+drawPicker();
+soundHint.addEventListener('click', (e) => {
+  if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); showMute(); splashDone = true; }
+  if (e.target.id === 'sound-on') { localStorage.setItem('ml-muted', '0'); showMute(); unlockAudio(); splashDone = true; }
+  unlockCheck();
+});
+function unlockAudio() { try { ac ||= new AudioContext(); ac.resume(); } catch {} }
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlockAudio);
-unlockAudio(); setInterval(unlockCheck, 1000);
-function unlockCheck() { soundHint.hidden = (ac?.state === 'running' && !location.search.includes('soundprompt')) || muted() || location.search.includes('nosplash'); }
+setInterval(unlockCheck, 1000); unlockCheck();
+function unlockCheck() { soundHint.hidden = splashDone && !location.search.includes('soundprompt'); }
 function chime(f1 = 880, f2 = 1320) {
   try {
     ac ||= new AudioContext(); if (ac.state !== 'running') ac.resume();

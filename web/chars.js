@@ -67,8 +67,8 @@ export function makeWizard(look, parent) {
   if (look.hat === 'pointy' || look.hat === 'wide') {
     const wide = look.hat === 'wide';
     M(new THREE.CylinderGeometry(wide ? 0.72 : 0.56, wide ? 0.76 : 0.6, 0.05, 12), look.robe, 0, hy + 0.27, 0);
-    const cone = M(new THREE.ConeGeometry(wide ? 0.36 : 0.33, wide ? 0.55 : 0.95, 10), look.robe, 0, hy + (wide ? 0.55 : 0.72), -0.03);
-    cone.rotation.x = -0.18; cone.rotation.z = wide ? 0 : 0.18;
+    const cone = M(new THREE.ConeGeometry(wide ? 0.38 : 0.33, wide ? 1.05 : 0.95, 10), look.robe, 0, hy + (wide ? 0.78 : 0.72), -0.03);
+    cone.rotation.x = -0.18; cone.rotation.z = wide ? -0.38 : 0.18; // wide = tall crooked witch hat, leaning over
     M(new THREE.CylinderGeometry(0.35, 0.36, 0.08, 10), look.trim, 0, hy + 0.33, 0);
   } else if (look.hat === 'hood') {
     const hood = M(new THREE.SphereGeometry(0.42, 10, 7, Math.PI * 0.75, Math.PI * 1.5, 0, Math.PI * 0.62), look.robe, 0, hy, -0.03);
