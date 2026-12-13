@@ -6,6 +6,9 @@ const ago = (t) => { if (!t) return ''; const m = (Date.now() / 1000 - t) / 60; 
 
 export function renderBooks(el, st, lookOf) {
   const lib = st.library || st.repos.map((name) => ({ name, active: true, branches: [], tags: [] }));
+  // only rebuild when something on the shelf changed, so hovering a book or charm isn't interrupted by live updates
+  const sig = JSON.stringify([lib, st.agents.map((a) => [a.repo, a.branch, a.status])]);
+  if (el.dataset.sig === sig) return; el.dataset.sig = sig;
   if (!lib.length) { el.innerHTML = '<span class="cap">no repos yet: start Claude Code in a repo</span>'; return; }
   el.innerHTML = '';
   lib.forEach((r, i) => {
@@ -18,7 +21,7 @@ export function renderBooks(el, st, lookOf) {
     b.title = r.name + (r.active ? '' : ' (no window open)') + ': click for branches';
     const ribbons = (r.branches.length ? r.branches : [...onBranch].map((name) => ({ name }))).slice(0, 5)
       .map((br, k) => `<i class="ribbon${onBranch.has(br.name) ? ' live' : ''}" style="--rib:${RIBBON[k % RIBBON.length]};left:${3 + k * 5}px;height:${40 + (k % 3) * 8}px"></i>`).join('');
-    b.innerHTML = `${ribbons}<span class="band top"></span><span class="spine-title">${esc(r.name)}</span><span class="band bottom"></span>${r.tags.length ? '<span class="charm" title="' + esc(r.tags.join(', ')) + '">✦</span>' : ''}`;
+    b.innerHTML = `${ribbons}<span class="band top"></span><span class="spine-title">${esc(r.name)}</span><span class="band bottom"></span>${r.tags.length ? '<span class="charm" data-tags="' + esc('Charms (tags): ' + r.tags.join(', ')) + '">✦</span>' : ''}`;
     b.onclick = (e) => { e.stopPropagation(); openBook(r, st, lookOf, b); };
     el.append(b);
   });
