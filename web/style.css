@@ -256,4 +256,4 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 .place-sign b { display: block; color: #f2cf6b; font: bold 13px Georgia, serif; letter-spacing: 1px; }
 .place-sign small { display: block; color: #e3d4b6; font: italic 10px Georgia, serif; }
 .place-sign { padding: 2px 8px; } .place-sign b { font-size: 11px; }
-#books { gap: 3px; flex-wrap: nowrap; } .book { width: 28px; flex: none; } .book-more { align-self: flex-end; margin-left: 4px; font-size: 10px; color: #bfae90; }
+#shelf { width: 336px; } #books { flex-wrap: nowrap; } .book { flex: none; } .book-more { align-self: flex-end; margin-left: 4px; font-size: 10px; color: #bfae90; }
