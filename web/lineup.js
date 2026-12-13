@@ -64,6 +64,8 @@ export function renderLineup(el, agents, lookOf, onPick, roster) {
   const slots = [...roster.map((L) => [L, byLook.get(L)]), ...extra];
   slots.sort((x, y) => inUse(y[1]) - inUse(x[1]) || !!y[1] - !!x[1]);
   const busy = agents.filter(inUse).length;
+  const sig = JSON.stringify([slots.map(([L, x]) => [L.name, x && [x.repo, x.branch, x.status, x.message]])]);
+  if (el.dataset.sig === sig) return; el.dataset.sig = sig; // skip rebuild if nothing changed (keeps hovers working)
   el.innerHTML = `<div class="legend"><span class="dot on"></span>${busy} in use <span class="dot"></span>${agents.length - busy} open, idle <span class="dot off"></span>${Math.max(0, roster.length - agents.length)} free</div><div class="ledge"></div>`;
   const ledge = el.querySelector('.ledge');
   for (const [look, a] of slots) {
