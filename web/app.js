@@ -394,8 +394,21 @@ soundHint.addEventListener('click', (e) => {
 function unlockAudio() { try { ac ||= new AudioContext(); ac.resume(); if (splashDone) setMusic(musicOn()); } catch {} }
 // ---------- background music: "Castle Chime Dreams" by turning_pages (Pixabay, free to use), looping ----------
 const musicOn = () => localStorage.getItem('ml-music') !== '0';
-const music = new Audio('music/castle-chime-dreams.mp3?v=3'); music.loop = true; music.volume = 0.5; window.mlMusic = music; // exposed for debugging
-function setMusic(on) { if (on) music.play().catch(() => {}); else music.pause(); }
+// download the track once (the connection closes right away, unlike a streaming <audio>), then play it through the same
+// AudioContext as the chimes, looping
+let musicData = null, musicBuf = null, musicSrc = null, musicGain = null, wantMusic = false;
+fetch('music/castle-chime-dreams.mp3?v=3').then((r) => r.arrayBuffer()).then((b) => { musicData = b; if (wantMusic) setMusic(true); }).catch(() => {});
+async function setMusic(on) {
+  wantMusic = on;
+  if (!ac) return;
+  if (!musicGain) { musicGain = ac.createGain(); musicGain.gain.value = 0.5; musicGain.connect(ac.destination); }
+  if (!on) { if (musicSrc) { musicSrc.stop(); musicSrc = null; } return; }
+  if (musicSrc || !musicData) return;
+  if (!musicBuf) musicBuf = await ac.decodeAudioData(musicData.slice(0));
+  if (musicSrc || !wantMusic) return;
+  musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.loop = true; musicSrc.connect(musicGain); musicSrc.start();
+  window.mlMusic = musicSrc; // for debugging
+}
 const musicBtn = document.getElementById('music');
 const showMusic = () => { musicBtn.innerHTML = '<span>♫</span> Music'; musicBtn.classList.toggle('off', !musicOn()); musicBtn.title = musicOn() ? 'Music on. Click to turn off' : 'Music off. Click to turn on'; };
 musicBtn.onclick = () => { localStorage.setItem('ml-music', musicOn() ? '0' : '1'); showMusic(); unlockAudio(); setMusic(musicOn()); };
