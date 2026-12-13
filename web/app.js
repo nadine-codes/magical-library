@@ -354,6 +354,22 @@ function showUsageNotice(kind, used, resets) {
   if (!muted()) chime(523, 392);
   setTimeout(() => n.classList.add('fade'), 12000); setTimeout(() => n.remove(), 13000);
 }
+// lore scroll: every familiar with their story
+{
+  const ov = document.createElement('div'); ov.id = 'lore-overlay'; ov.hidden = true;
+  ov.innerHTML = '<div class="sound-card lore-card"><h2>✦ The Familiars ✦</h2><div class="lore-list"></div><button id="lore-close">Close the scroll</button></div>';
+  document.body.append(ov);
+  const list = ov.querySelector('.lore-list');
+  for (const L of LOOKS) {
+    const row = document.createElement('div'); row.className = 'lore-row';
+    row.innerHTML = '<canvas></canvas><div><b>' + esc(L.name) + '</b><p>' + esc(L.lore || '') + '</p></div>';
+    drawSprite(L, row.querySelector('canvas')); list.append(row);
+  }
+  document.getElementById('lore-btn').onclick = () => { ov.hidden = false; };
+  ov.addEventListener('click', (e) => { if (e.target === ov || e.target.id === 'lore-close') ov.hidden = true; });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') ov.hidden = true; });
+  if (location.search.includes('lore')) ov.hidden = false;
+}
 // ---------- data: live server, or demo mode ----------
 function demo() {
   const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode: fake agents'; document.body.append(note);
