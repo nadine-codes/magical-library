@@ -82,7 +82,7 @@ http.createServer(async (req, res) => {
   if (req.method === 'POST' && (url.pathname === '/api/event' || url.pathname === '/api/usage')) {
     try {
       const body = JSON.parse((await readBody(req)) || '{}');
-      if (url.pathname === '/api/usage') { usage = { remaining: Math.max(0, Math.min(1, Number(body.remaining))), at: Date.now() }; fs.writeFile(USAGE_FILE, JSON.stringify(usage), () => {}); }
+      if (url.pathname === '/api/usage') { usage = { remaining: Math.max(0, Math.min(1, Number(body.remaining))), at: Date.now() }; fs.writeFile(USAGE_FILE, JSON.stringify(usage), () => {}); console.log('usage left set to', Math.round(usage.remaining * 100) + '%'); }
       else handleEvent(body, req.headers);
       broadcast();
       res.writeHead(204).end();

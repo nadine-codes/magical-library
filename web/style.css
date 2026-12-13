@@ -113,3 +113,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 #sound-on:hover { background: linear-gradient(#6b4630, #4a2e1e); }
 .sound-card .link { color: #7a5a3a; }
 .sound-card { max-width: 520px; } .sound-card h2 { letter-spacing: 1px; white-space: nowrap; }
+#usage-in { width: 64px; font: inherit; font-size: 14px; padding: 2px 4px; background: #f4e4bc; color: #3a2418; border: 2px solid var(--gold); }

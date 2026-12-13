@@ -225,7 +225,7 @@ function render(st) {
   document.getElementById('spells').innerHTML = st.skills.map((s) => `<span class="spell">✦ ${esc(s)}</span>`).join('') || '<span class="cap">no skills saved</span>';
   const u = st.usage?.remaining;
   document.getElementById('liquid').style.height = (u == null ? 100 : u * 100) + '%';
-  document.getElementById('potion-text').textContent = u == null ? 'click to set' : Math.round(u * 100) + '% left';
+  if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : Math.round(u * 100) + '% left';
   renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, LOOKS);
   // alert when an agent newly needs you
   const waiting = st.agents.filter((a) => a.status === 'waiting');
@@ -264,14 +264,30 @@ function chime(f1 = 880, f2 = 1320) {
   } catch {}
 }
 
-// click the potion to set how much usage is left (see /usage in Claude Code)
-document.querySelector('.potion-row').style.cursor = 'pointer';
-document.querySelector('.potion-row').title = 'Click to set how much usage you have left';
-document.querySelector('.potion-row').onclick = () => {
-  const v = prompt('How much of your Claude usage is left? Enter a percent (check /usage in Claude Code):', lastState?.usage?.remaining != null ? Math.round(lastState.usage.remaining * 100) : '');
-  if (v === null || v.trim() === '' || isNaN(+v)) return;
-  fetch('api/usage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ remaining: +v / 100 }) });
-};
+// click the potion to set how much usage is left (see /usage in Claude Code): inline input, no browser prompt
+{
+  const row = document.querySelector('.potion-row'), txt = document.getElementById('potion-text');
+  row.style.cursor = 'pointer'; row.title = 'Click to set how much usage you have left (see /usage in Claude Code)';
+  row.addEventListener('click', () => {
+    if (row.querySelector('input')) return;
+    const cur = lastState?.usage?.remaining;
+    txt.innerHTML = '<input id="usage-in" inputmode="numeric" placeholder="% left" size="5"><span class="cap" style="display:inline;margin-left:6px">enter ↵</span>';
+    const inp = txt.querySelector('input'); inp.value = cur != null ? Math.round(cur * 100) : ''; inp.focus(); inp.select();
+    const done = (msg) => { txt.textContent = msg; };
+    inp.addEventListener('keydown', async (e) => {
+      if (e.key === 'Escape') return render(lastState);
+      if (e.key !== 'Enter') return;
+      const n = parseFloat(inp.value.replace('%', ''));
+      if (isNaN(n) || n < 0 || n > 100) { inp.style.outline = '2px solid #e85d5d'; return; }
+      done('saving…');
+      try {
+        const r = await fetch('/api/usage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ remaining: n / 100 }) });
+        if (!r.ok) throw new Error('server said ' + r.status);
+        if (lastState) { lastState.usage = { remaining: n / 100 }; render(lastState); } // demo mode / instant feedback
+      } catch (err) { done('could not save: ' + err.message); console.error(err); }
+    });
+  });
+}
 // ---------- data: live server, or demo mode ----------
 function demo() {
   const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode — fake agents'; document.body.append(note);
