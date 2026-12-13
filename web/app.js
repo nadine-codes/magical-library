@@ -238,14 +238,16 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
   box(0.2, 1.3, 2.2, '#ffe9b0', fx + 0.05, 2, cz - 0.6, C).material = mat('#ffe9b0', '#c9973c'); // warm lit window
   for (let i = 0; i < 7; i++) box(1, 0.15, 0.78, i % 2 ? '#f4ecd8' : '#6e1a2b', fx + 0.5, 3.05, cz + 0.75 - i * 0.78, C).rotation.z = -0.35; // striped awning
   { // coffee-cup logo painted on the front wall
-    let layer = 0; const P = (w, h, c, x, y) => box(0.06, h, w, c, fx + 0.02 + 0.03 * layer++, y + 0.3, cz + 3 - x, C).castShadow = false; // each piece a hair in front of the last
+    let layer = 0; const K = 1.3; // flat paint: unlit colours, layers very close so the outline effect doesn't edge them
+    const P = (w, h, c, x, y) => { const m = box(0.06, h * K, w * K, c, fx + 0.02 + 0.004 * layer++, 2.2 + (y - 2.1) * K, cz + 3 - x * K, C); m.castShadow = false; m.material = new THREE.MeshBasicMaterial({ color: c }); };
     P(2.6, 2.6, '#2f5d50', 0, 2.1); P(2.3, 2.3, '#3c6e5e', 0, 2.1); // painted green badge
-    P(1.2, 0.9, '#f4ecd8', -0.1, 1.85); P(0.9, 0.2, '#f4ecd8', -0.1, 1.32); // cup + its rounded base
-    P(0.25, 0.5, '#f4ecd8', 0.62, 1.9); P(0.1, 0.25, '#3c6e5e', 0.62, 1.9); // handle
-    P(1.7, 0.14, '#e0b04a', -0.1, 1.16); // gold saucer
-    P(0.5, 0.18, '#8fc46a', -0.1, 2.15); // matcha in the cup
-    for (const [x, y] of [[-0.4, 2.55], [-0.3, 2.75], [-0.4, 2.95], [0.1, 2.6], [0.2, 2.8], [0.1, 3.0]]) P(0.14, 0.18, '#f4ecd8', x, y); // two curls of steam
-    P(0.16, 0.16, '#f2cf6b', 0.55, 2.95); // a little magic sparkle
+    const CUP = '#f4ecd8';
+    P(1.9, 0.14, '#e0b04a', -0.1, 1.22); // gold saucer
+    P(0.9, 0.22, CUP, -0.1, 1.4); P(1.1, 0.3, CUP, -0.1, 1.64); P(1.3, 0.3, CUP, -0.1, 1.94); P(1.45, 0.26, CUP, -0.1, 2.22); // cup, wider at the top
+    P(1.25, 0.12, '#4a2a14', -0.1, 2.33); P(0.5, 0.08, '#b07a44', -0.15, 2.34); // dark coffee with a creamy swirl
+    P(0.14, 0.56, CUP, 0.86, 1.9); P(0.34, 0.12, CUP, 0.72, 2.16); P(0.34, 0.12, CUP, 0.72, 1.66); // loop handle
+    for (const x of [-0.55, -0.1, 0.35]) for (const [dy, dx] of [[2.58, 0], [2.78, 0.09], [2.98, 0], [3.16, 0.09]]) P(0.13, 0.18, CUP, x + dx, dy); // three wavy curls of steam
+    P(0.14, 0.14, '#f2cf6b', 0.85, 3.05); // a little magic sparkle
   }
   for (const [tx, tz, pc] of [[-18.3, 17, '#6e1a2b'], [-18.3, 23.2, '#2f5d50'], [-13.8, 20.2, '#2b3f73']]) {
     mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 10), '#f4ecd8', tx, 1.1, tz, C); box(0.15, 1.1, 0.15, '#3a2418', tx, 0.55, tz, C);
