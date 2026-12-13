@@ -24,60 +24,55 @@ const darker = (c, k = 0.6) => '#' + new THREE.Color(c).multiplyScalar(k).getHex
 export function makeWizard(look, parent) {
   const g = new THREE.Group(); parent.add(g);
   const body = new THREE.Group(); body.scale.setScalar(1.45); g.add(body);
+  const M = (geo, c, x, y, z, p = body) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; };
   const pivot = (x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); body.add(p); return p; };
-  // legs (pivot at hip)
-  const legs = [-0.15, 0.15].map((x) => { const p = pivot(x, 0.42, 0); box(p, 0.22, 0.42, 0.24, '#2a1d17', 0, -0.21, 0); box(p, 0.24, 0.1, 0.3, '#1a1210', 0, -0.37, 0.03); return p; });
-  // robe
-  box(body, 0.78, 0.85, 0.52, look.robe, 0, 0.85, 0);
-  box(body, 0.88, 0.25, 0.6, look.robe, 0, 0.5, 0);
-  box(body, 0.8, 0.08, 0.54, look.trim, 0, 0.92, 0);
-  box(body, 0.1, 0.7, 0.04, look.trim, 0, 0.86, 0.27);
-  // cape (pivot at shoulders)
-  const cape = pivot(0, 1.25, -0.27); box(cape, 0.84, 0.95, 0.06, darker(look.robe, 0.75), 0, -0.47, 0);
-  // arms (pivot at shoulder)
-  const arms = [-1, 1].map((s) => { const p = pivot(0.5 * s, 1.22, 0); box(p, 0.2, 0.55, 0.24, look.robe, 0, -0.25, 0); box(p, 0.16, 0.14, 0.16, look.skin, 0, -0.58, 0); return p; });
-  const wand = box(arms[1], 0.05, 0.05, 0.55, '#3a2418', 0, -0.62, 0.25);
-  const tip = new THREE.Object3D(); tip.position.set(0, 0, 0.3); wand.add(tip);
-  // head
+  const cap = (r, frac, c, y, tilt = -0.35) => { const m = M(new THREE.SphereGeometry(r, 10, 6, 0, Math.PI * 2, 0, Math.PI * frac), c, 0, y, 0); m.rotation.x = tilt; return m; };
+  // legs: short, mostly under the robe
+  const legs = [-0.13, 0.13].map((x) => { const p = pivot(x, 0.38, 0); M(new THREE.CylinderGeometry(0.08, 0.09, 0.3, 6), '#2a1d17', 0, -0.15, 0, p); M(new THREE.SphereGeometry(0.11, 6, 4), '#1a1210', 0, -0.32, 0.05, p).scale.set(1, 0.6, 1.4); return p; });
+  // bell-shaped robe
+  M(new THREE.CylinderGeometry(0.27, 0.52, 1.0, 10), look.robe, 0, 0.78, 0);
+  M(new THREE.CylinderGeometry(0.53, 0.54, 0.08, 10), look.trim, 0, 0.3, 0);
+  M(new THREE.CylinderGeometry(0.35, 0.36, 0.07, 10), look.trim, 0, 1.0, 0);
+  M(new THREE.SphereGeometry(0.31, 10, 6), look.robe, 0, 1.24, 0).scale.set(1.15, 0.55, 0.9);
+  // curved cape (open half-shell behind the body)
+  const cape = pivot(0, 1.27, -0.04);
+  const capeMat = new THREE.MeshLambertMaterial({ color: darker(look.robe, 0.72), flatShading: true, side: THREE.DoubleSide });
+  const cm = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.6, 1.0, 10, 1, true, Math.PI * 0.6, Math.PI * 0.8), capeMat); cm.position.y = -0.5; cm.castShadow = true; cape.add(cm);
+  // arms: flared sleeves + round hands
+  const arms = [-1, 1].map((s) => { const p = pivot(0.36 * s, 1.2, 0); M(new THREE.CylinderGeometry(0.08, 0.15, 0.5, 7), look.robe, 0, -0.24, 0, p); M(new THREE.SphereGeometry(0.075, 6, 4), look.skin, 0, -0.52, 0, p); return p; });
+  const wand = M(new THREE.CylinderGeometry(0.025, 0.03, 0.55, 5), '#3a2418', 0, -0.56, 0.24, arms[1]); wand.rotation.x = Math.PI / 2;
+  const tip = new THREE.Object3D(); tip.position.set(0, 0.3, 0); wand.add(tip);
+  // round head
   const hy = 1.62;
-  box(body, 0.7, 0.64, 0.62, look.skin, 0, hy, 0);
-  for (const x of [-0.15, 0.15]) box(body, 0.09, 0.11, 0.02, '#1b1414', x, hy + 0.02, 0.315);
-  box(body, 0.14, 0.04, 0.02, darker(look.skin, 0.7), 0, hy - 0.17, 0.315);
+  M(new THREE.IcosahedronGeometry(0.33, 1), look.skin, 0, hy, 0).scale.set(1, 0.95, 0.95);
+  for (const x of [-0.12, 0.12]) M(new THREE.BoxGeometry(0.06, 0.09, 0.03), '#1b1414', x, hy + 0.02, 0.3);
+  M(new THREE.SphereGeometry(0.05, 5, 4), darker(look.skin, 0.85), 0, hy - 0.07, 0.31);
   if (look.glasses) {
-    for (const x of [-0.15, 0.15]) {
-      box(body, 0.22, 0.03, 0.02, '#151515', x, hy + 0.1, 0.33); box(body, 0.22, 0.03, 0.02, '#151515', x, hy - 0.06, 0.33);
-      box(body, 0.03, 0.16, 0.02, '#151515', x - 0.11, hy + 0.02, 0.33); box(body, 0.03, 0.16, 0.02, '#151515', x + 0.11, hy + 0.02, 0.33);
-    }
+    for (const x of [-0.12, 0.12]) M(new THREE.TorusGeometry(0.085, 0.018, 4, 10), '#151515', x, hy + 0.02, 0.325);
+    M(new THREE.BoxGeometry(0.08, 0.018, 0.02), '#151515', 0, hy + 0.04, 0.33);
   }
   // hair
   const H = look.hair, hs = look.hairStyle;
-  if (hs !== 'bald') {
-    box(body, 0.74, 0.16, 0.66, H, 0, hy + 0.36, 0);
-    box(body, 0.74, 0.5, 0.14, H, 0, hy + 0.1, -0.32);
-    for (const x of [-0.37, 0.37]) box(body, 0.06, 0.4, 0.5, H, x, hy + 0.14, -0.04);
-    box(body, 0.6, 0.12, 0.05, H, 0, hy + 0.26, 0.32); // fringe
-  } else box(body, 0.74, 0.25, 0.3, H, 0, hy + 0.02, -0.2);
-  if (hs === 'long') { box(body, 0.78, 0.95, 0.16, H, 0, hy - 0.35, -0.32); for (const x of [-0.39, 0.39]) box(body, 0.08, 0.7, 0.18, H, x, hy - 0.2, 0.12); }
-  if (hs === 'bob') for (const x of [-0.39, 0.39]) box(body, 0.1, 0.55, 0.62, H, x, hy - 0.05, 0);
-  if (hs === 'bun' && look.hat !== 'pointy') box(body, 0.3, 0.3, 0.3, H, 0, hy + 0.55, -0.2);
-  if (hs === 'bun') box(body, 0.3, 0.28, 0.28, H, 0, hy + 0.1, -0.45);
-  // beard
+  if (hs === 'bald') { const fringe = M(new THREE.TorusGeometry(0.3, 0.07, 4, 10, Math.PI), H, 0, hy - 0.02, -0.02); fringe.rotation.set(Math.PI / 2, 0, Math.PI); }
+  else cap(0.355, hs === 'bob' ? 0.68 : 0.55, H, hy + 0.02);
+  if (hs === 'long') { M(new THREE.CylinderGeometry(0.3, 0.38, 0.85, 9, 1, true, Math.PI * 0.55, Math.PI * 0.9), H, 0, hy - 0.38, -0.02).material = new THREE.MeshLambertMaterial({ color: H, flatShading: true, side: THREE.DoubleSide }); }
+  if (hs === 'bun') M(new THREE.SphereGeometry(0.16, 8, 6), H, 0, hy + 0.05, -0.38);
+  // beard: tapered cone pointing down
   if (look.beard !== 'none') {
-    const long = look.beard === 'long';
-    box(body, 0.66, long ? 0.6 : 0.28, 0.14, H, 0, hy - (long ? 0.38 : 0.22), 0.3);
-    box(body, 0.32, 0.06, 0.04, H, 0, hy - 0.08, 0.33); // moustache
+    const len = look.beard === 'long' ? 0.8 : 0.36;
+    const b = M(new THREE.ConeGeometry(0.27, len, 8), H, 0, hy - 0.12 - len / 2, 0.17); b.rotation.x = Math.PI + 0.12;
+    M(new THREE.SphereGeometry(0.1, 6, 4), H, 0, hy - 0.11, 0.3).scale.set(1.8, 0.55, 0.7); // moustache
   }
   // hat
   if (look.hat === 'pointy' || look.hat === 'wide') {
     const wide = look.hat === 'wide';
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(wide ? 0.78 : 0.6, wide ? 0.78 : 0.6, 0.06, 8), mat(look.robe)); brim.position.y = hy + 0.45; body.add(brim);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(wide ? 0.42 : 0.38, wide ? 0.6 : 0.95, 8), mat(look.robe)); cone.position.set(0, hy + (wide ? 0.75 : 0.9), -0.03); cone.rotation.x = -0.18; cone.rotation.z = wide ? 0 : 0.14; body.add(cone);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.09, 8), mat(look.trim)); band.position.y = hy + 0.52; body.add(band);
-    for (const m of [brim, cone, band]) m.castShadow = true;
+    M(new THREE.CylinderGeometry(wide ? 0.72 : 0.56, wide ? 0.76 : 0.6, 0.05, 12), look.robe, 0, hy + 0.27, 0);
+    const cone = M(new THREE.ConeGeometry(wide ? 0.36 : 0.33, wide ? 0.55 : 0.95, 10), look.robe, 0, hy + (wide ? 0.55 : 0.72), -0.03);
+    cone.rotation.x = -0.18; cone.rotation.z = wide ? 0 : 0.18;
+    M(new THREE.CylinderGeometry(0.35, 0.36, 0.08, 10), look.trim, 0, hy + 0.33, 0);
   } else if (look.hat === 'hood') {
-    box(body, 0.84, 0.2, 0.74, look.robe, 0, hy + 0.42, -0.02);
-    for (const x of [-0.41, 0.41]) box(body, 0.08, 0.7, 0.72, look.robe, x, hy + 0.05, -0.02);
-    box(body, 0.84, 0.8, 0.1, look.robe, 0, hy + 0.05, -0.38);
+    const hood = M(new THREE.SphereGeometry(0.42, 10, 7, Math.PI * 0.75, Math.PI * 1.5, 0, Math.PI * 0.62), look.robe, 0, hy, -0.03);
+    hood.material = new THREE.MeshLambertMaterial({ color: look.robe, flatShading: true, side: THREE.DoubleSide });
   }
   // selection / attention ring
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 16), new THREE.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: 0.85, side: THREE.DoubleSide }));

@@ -226,7 +226,7 @@ function render(st) {
   const u = st.usage?.remaining;
   document.getElementById('liquid').style.height = (u == null ? 100 : u * 100) + '%';
   document.getElementById('potion-text').textContent = u == null ? 'not set' : Math.round(u * 100) + '% left';
-  renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent);
+  renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, LOOKS);
   // alert when an agent newly needs you
   const waiting = st.agents.filter((a) => a.status === 'waiting');
   const fresh = waiting.filter((a) => !prev?.agents.some((p) => p.id === a.id && p.status === 'waiting'));
@@ -266,6 +266,7 @@ function demo() {
     render(structuredClone(st));
   };
   tick(); setInterval(tick, 4000);
+  const fq = new URLSearchParams(location.search).get('focus'); if (fq) setTimeout(() => focusAgent('d' + fq), 300); // ?focus=N zooms on demo agent N
 }
 if (new URLSearchParams(location.search).has('demo') || location.protocol === 'file:') demo();
 else {

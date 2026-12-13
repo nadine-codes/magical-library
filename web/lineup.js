@@ -39,21 +39,30 @@ export function drawSprite(look, cv) {
 
 const STATUS = { working: ['in use', 'casting…'], waiting: ['in use', 'needs you!'], done: ['free', 'done'], idle: ['free', 'ready'] };
 
-export function renderLineup(el, agents, lookOf, onPick) {
-  const inUse = (a) => a.status === 'working' || a.status === 'waiting';
-  const sorted = [...agents].sort((a, b) => inUse(b) - inUse(a));
+// Show the whole roster. Characters with an agent in use (working / waiting) hover + glow;
+// open-but-idle agents and unassigned characters stand still.
+export function renderLineup(el, agents, lookOf, onPick, roster) {
+  const inUse = (a) => a && (a.status === 'working' || a.status === 'waiting');
+  const byLook = new Map(); const extra = [];
+  for (const a of agents) { const L = lookOf(a.id); if (byLook.has(L)) extra.push([L, a]); else byLook.set(L, a); }
+  const slots = [...roster.map((L) => [L, byLook.get(L)]), ...extra];
+  slots.sort((x, y) => inUse(y[1]) - inUse(x[1]) || !!y[1] - !!x[1]);
   const busy = agents.filter(inUse).length;
-  el.innerHTML = `<div class="legend"><span class="dot on"></span>${busy} in use <span class="dot"></span>${agents.length - busy} available</div><div class="ledge"></div>`;
+  el.innerHTML = `<div class="legend"><span class="dot on"></span>${busy} in use <span class="dot"></span>${agents.length - busy} open, idle <span class="dot off"></span>${Math.max(0, roster.length - agents.length)} free</div><div class="ledge"></div>`;
   const ledge = el.querySelector('.ledge');
-  if (!agents.length) { ledge.innerHTML = '<span class="cap">Start Claude Code in a repo and a wizard appears here.</span>'; return; }
-  for (const a of sorted) {
-    const [kind, label] = STATUS[a.status] || STATUS.idle;
+  for (const [look, a] of slots) {
     const d = document.createElement('button');
-    d.className = `hero ${inUse(a) ? 'busy' : 'free'} ${a.status}`;
-    d.title = `${a.repo} · ${a.branch || ''} · ${a.app || ''} ${a.term || ''}${a.message ? '\n' + a.message : ''}`;
-    d.innerHTML = `${a.status === 'waiting' ? '<span class="alert">!</span>' : ''}<canvas></canvas><span class="nm">${esc(a.repo)}</span><span class="br">${esc(a.branch || '—')}</span><span class="pill ${kind === 'free' ? 'free' : a.status}">${label}</span>`;
-    drawSprite(lookOf(a.id), d.querySelector('canvas'));
-    d.onclick = () => onPick(a.id);
+    if (a) {
+      const [, label] = STATUS[a.status] || STATUS.idle;
+      d.className = `hero ${inUse(a) ? 'busy' : 'open'} ${a.status}`;
+      d.title = `${look.name} — ${a.repo} · ${a.branch || ''} · ${a.app || ''} ${a.term || ''}${a.message ? '\n' + a.message : ''}`;
+      d.innerHTML = `${a.status === 'waiting' ? '<span class="alert">!</span>' : ''}<canvas></canvas><span class="nm">${esc(a.repo)}</span><span class="br">${esc(a.branch || '—')}</span><span class="pill ${inUse(a) ? a.status : 'free'}">${label}</span>`;
+      d.onclick = () => onPick(a.id);
+    } else {
+      d.className = 'hero free'; d.title = `${look.name} — not assigned to an agent`;
+      d.innerHTML = `<canvas></canvas><span class="nm">${esc(look.name)}</span><span class="br">&nbsp;</span><span class="pill free">free</span>`;
+    }
+    drawSprite(look, d.querySelector('canvas'));
     ledge.append(d);
   }
 }

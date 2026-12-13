@@ -69,3 +69,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 .hero .alert { position: absolute; top: -14px; font-size: 16px; font-weight: bold; color: #ffd76a; text-shadow: 0 0 6px #ffd76a; animation: bob .4s steps(2) infinite alternate; }
 .hero:hover canvas { transform: scale(1.08); }
 @keyframes bob { to { translate: 0 -3px; } }
+/* roster: only in-use agents hover + glow; open-idle and free ones stand still */
+.ledge { flex-wrap: nowrap; }
+.hero { flex: 0 0 64px; }
+.hero.open canvas, .hero.free canvas { filter: none; animation: none; }
+.hero.free canvas { opacity: .8; }
+.hero.free .nm { color: #b8a888; }
+.dot.off { border-style: dotted; }
+.ledge { gap: 0; padding-left: 2px; padding-right: 2px; }
+.hero { flex: 0 0 62px; }
+.hero .nm, .hero .br { max-width: 60px; }
