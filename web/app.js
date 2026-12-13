@@ -420,22 +420,27 @@ soundHint.addEventListener('click', (e) => {
   unlockCheck();
 });
 function unlockAudio() { try { ac ||= new AudioContext(); ac.resume(); if (splashDone) setMusic(musicOn()); } catch {} }
-// ---------- background music: "Castle Chime Dreams" by turning_pages (Pixabay, free to use), looping ----------
+// ---------- background music: two Pixabay tracks (free to use), played in turn, looping ----------
+// "Castle Chime Dreams" by turning_pages, then "Moonlight on the Linen Veil" by Forgotten Hero Records
 const musicOn = () => localStorage.getItem('ml-music') !== '0';
-// download the track once (the connection closes right away, unlike a streaming <audio>), then play it through the same
-// AudioContext as the chimes, looping
-let musicData = null, musicBuf = null, musicSrc = null, musicGain = null, wantMusic = false;
-fetch('music/castle-chime-dreams.mp3?v=3').then((r) => r.arrayBuffer()).then((b) => { musicData = b; if (wantMusic) setMusic(true); }).catch(() => {});
+const TRACKS = ['music/castle-chime-dreams.mp3?v=3', 'music/moonlight-on-the-linen-veil.mp3?v=1'];
+const trackData = [], trackBuf = [];
+let musicSrc = null, musicGain = null, wantMusic = false, trackNo = 0;
+const loadTrack = (i) => trackData[i] ||= fetch(TRACKS[i]).then((r) => r.arrayBuffer()).catch(() => null);
+loadTrack(0).then(() => { if (wantMusic) setMusic(true); });
 async function setMusic(on) {
   wantMusic = on;
   if (!ac) return;
   if (!musicGain) { musicGain = ac.createGain(); musicGain.gain.value = 0.22; musicGain.connect(ac.destination); }
-  if (!on) { if (musicSrc) { musicSrc.stop(); musicSrc = null; } return; }
-  if (musicSrc || !musicData) return;
-  if (!musicBuf) musicBuf = await ac.decodeAudioData(musicData.slice(0));
+  if (!on) { if (musicSrc) { const s = musicSrc; musicSrc = null; s.stop(); } return; }
+  if (musicSrc) return;
+  const i = trackNo, data = await loadTrack(i); if (!data) return;
+  trackBuf[i] ||= await ac.decodeAudioData(data.slice(0));
   if (musicSrc || !wantMusic) return;
-  musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.loop = true; musicSrc.connect(musicGain); musicSrc.start();
-  window.mlMusic = musicSrc; // for debugging
+  const src = musicSrc = ac.createBufferSource(); src.buffer = trackBuf[i]; src.connect(musicGain);
+  src.onended = () => { if (musicSrc !== src) return; musicSrc = null; trackNo = (i + 1) % TRACKS.length; setMusic(wantMusic); }; // next song, then back to the first
+  src.start(); loadTrack((i + 1) % TRACKS.length); // fetch the next song while this one plays
+  window.mlMusic = src; // for debugging
 }
 const musicBtn = document.getElementById('music');
 const showMusic = () => { musicBtn.innerHTML = '<span>🎺</span> Music'; musicBtn.classList.toggle('off', !musicOn()); musicBtn.title = musicOn() ? 'Music on. Click to turn off' : 'Music off. Click to turn on'; };

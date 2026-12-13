@@ -78,7 +78,7 @@ Claude Code hooks (`SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `
 
 ## Credits
 
-Background music: "Castle Chime Dreams" by turning_pages, from [Pixabay](https://pixabay.com/music/) (Pixabay Content License, free to use). Everything else, including all art, is drawn in code in this repo.
+Background music, played in turn: "Castle Chime Dreams" by turning_pages and "Moonlight on the Linen Veil" by Forgotten Hero Records, both from [Pixabay](https://pixabay.com/music/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free to use). Everything else, including all art, is drawn in code in this repo.
 
 ## License
 
