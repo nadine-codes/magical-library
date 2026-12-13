@@ -17,7 +17,7 @@ Requirements: Node.js 18+ (no npm packages needed), macOS or Linux, `curl`.
 ```sh
 git clone https://github.com/nadine-codes/magical-library.git
 cd magical-library
-./scripts/install-hooks.sh   # adds Claude Code hooks to ~/.claude/settings.json (backs it up first)
+./scripts/install-hooks.sh   # adds Claude Code hooks to ~/.claude/settings.json (backup: settings.json.bak-magical-library)
 ```
 
 ## Run
