@@ -1,9 +1,12 @@
 // Magical Library — scene + live agent state. All art is drawn in code (original).
 import * as THREE from 'three';
+import { createFX } from './fx.js';
+import { addAtmosphere } from './atmos.js';
 
 const PIXEL = 3; // render at 1/PIXEL resolution, upscale with nearest-neighbour => 3D pixel art
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+const fx = createFX(renderer);
 renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#1a1220');
@@ -16,6 +19,7 @@ camera.lookAt(4, 0, -2);
 function resize() {
   const w = innerWidth, h = innerHeight, view = 15;
   renderer.setSize(Math.ceil(w / PIXEL), Math.ceil(h / PIXEL), false);
+  fx.resize(Math.ceil(w / PIXEL), Math.ceil(h / PIXEL));
   const a = w / h;
   Object.assign(camera, { left: -view * a, right: view * a, top: view, bottom: -view });
   camera.updateProjectionMatrix();
@@ -36,7 +40,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 // ---------- light ----------
-scene.add(new THREE.HemisphereLight('#ffe2b8', '#2a1a33', 1.1));
+const hemi = new THREE.HemisphereLight('#ffe2b8', '#2a1a33', 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffd7a0', 1.6);
 sun.position.set(10, 30, 18); sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
@@ -216,7 +220,7 @@ function syncActors(agents) {
     }
     a.data = ag;
     a.tag.className = 'tag ' + ag.status;
-    a.tag.innerHTML = (ag.status === 'waiting' ? '<span class="bang">! </span>' : '') + esc(ag.repo) + (ag.branch ? ' · ' + esc(ag.branch) : '');
+    a.tag.innerHTML = (ag.status === 'waiting' && ag.message ? '<div class="bubble">' + esc(ag.message) + '</div>' : '') + (ag.status === 'waiting' ? '<span class="bang">! </span>' : '') + esc(ag.repo) + (ag.branch ? ' · ' + esc(ag.branch) : '');
   });
 }
 const xz = ([x, z]) => [x, 0, z];
@@ -301,6 +305,7 @@ else {
   es.onerror = () => { if (!got) { es.close(); demo(); } };
 }
 
+const atmos = addAtmosphere({ scene, sun, hemi, candles });
 // ---------- animate ----------
 const clock = new THREE.Clock();
 const v = new THREE.Vector3();
@@ -333,7 +338,7 @@ function frame() {
   }
   for (const f of flies) f.m.position.y += Math.sin(t * 2 + f.p) * 0.005;
   for (const c of candles) c.scale.y = 1 + Math.sin(t * 13 + c.position.x) * 0.2;
-  renderer.render(scene, camera);
+  atmos(t); fx.render(scene, camera);
   requestAnimationFrame(frame);
 }
 frame();
