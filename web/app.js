@@ -401,7 +401,7 @@ fetch('music/castle-chime-dreams.mp3?v=3').then((r) => r.arrayBuffer()).then((b)
 async function setMusic(on) {
   wantMusic = on;
   if (!ac) return;
-  if (!musicGain) { musicGain = ac.createGain(); musicGain.gain.value = 0.22; // background level musicGain.connect(ac.destination); }
+  if (!musicGain) { musicGain = ac.createGain(); musicGain.gain.value = 0.22; musicGain.connect(ac.destination); }
   if (!on) { if (musicSrc) { musicSrc.stop(); musicSrc = null; } return; }
   if (musicSrc || !musicData) return;
   if (!musicBuf) musicBuf = await ac.decodeAudioData(musicData.slice(0));
