@@ -14,6 +14,8 @@ Each terminal window running an agent becomes a little witch or wizard. When an 
 - **Characters (bottom left):** one per agent window, with a status: `working`, `waiting on you`, `done`.
 - **Out back:** a secret garden with a koi pond.
 
+![Familiars, books, spells, and usage potion](magicallibraryfamiliarsbookpotion.jpg)
+
 ## Install
 
 **Easiest: tell your agent.** Paste this into Claude Code (or any coding agent):
