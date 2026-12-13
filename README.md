@@ -7,8 +7,8 @@ A live **dashboard for your AI coding agents** (Claude Code, Codex, ...): see ev
 Each terminal window running an agent becomes a little witch or wizard. When an agent is working they wander the cathedral library; when one finishes or needs you ("Want to commit and push?") they float up with a glowing marker labelled with **the repo, branch and terminal** — so you know exactly which window is asking.
 
 - **Bookshelf (top left):** your repos are the books.
-- **Potion:** how much of your Claude plan usage is left (weekly and 5-hour), read live from Claude Code's status line. Click it to set a value by hand if you use your own status line.
-- **Spells:** your saved skills.
+- **Potion:** how much of your Claude plan usage you have **used** (same as Claude's `/usage`). Teal under 50%, amber under 80%, red above.
+- **Spells:** skills your agents have actually cast (hover for how often and in which repos). The small "N known" note lists skills installed but not used yet.
 - **Characters (bottom left):** one per agent window, with a status: `working`, `waiting on you`, `done`.
 - **Out back:** a secret garden with a koi pond.
 
@@ -31,6 +31,12 @@ node server/server.js        # serves http://localhost:4747
 Open http://localhost:4747. Start Claude Code in any repo; its window appears in the library.
 
 Try it without Claude: `./scripts/demo.sh` sends fake agent events.
+
+## Automatic usage sync
+
+The potion fills by itself. `scripts/install-hooks.sh` registers `hooks/statusline.js` as Claude Code's **status line**. Every time a Claude window refreshes its status line, Claude Code hands the script its `rate_limits` (5-hour session and weekly usage, with reset times). The script forwards them to the server and prints a short line in your terminal, e.g. `✦ my-repo · session 3% used · week 85% used`. The latest value is saved in `~/.claude/magical-library-usage.json`, so it survives restarts.
+
+If you already have your own status line, the installer leaves it alone; click the potion to type the % used by hand instead.
 
 ## How it works
 

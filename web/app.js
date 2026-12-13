@@ -222,10 +222,11 @@ function render(st) {
     const busy = st.agents.some((a) => a.repo === r && a.status === 'working');
     return `<div class="book ${busy ? 'busy' : ''}" title="${esc(r)}" style="background:${BOOKC[i % BOOKC.length]};height:${48 + (r.length % 4) * 4}px">${esc(r)}</div>`;
   }).join('') || '<span class="cap">no repos open yet</span>';
-  document.getElementById('spells').innerHTML = st.skills.map((s) => `<span class="spell">✦ ${esc(s)}</span>`).join('') || '<span class="cap">no skills saved</span>';
+  const cast = Object.entries(st.cast || {}).sort((a, b) => b[1].last - a[1].last);
+  document.getElementById('spells').innerHTML = cast.map(([k, c]) => `<span class="spell" title="cast ${c.count}× in ${esc(c.repos.join(', '))}">✦ ${esc(k)}${c.count > 1 ? ' ×' + c.count : ''}</span>`).join('') + `<span class="cap known" title="${esc(st.skills.join(', '))}">${cast.length ? '' : 'no spells cast yet · '}${st.skills.length} known</span>`;
   const u = st.usage?.remaining;
-  document.getElementById('liquid').style.height = (u == null ? 100 : u * 100) + '%';
-  if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : st.usage.source === 'claude' ? [st.usage.week != null && Math.round(st.usage.week * 100) + '% weekly', st.usage.five != null && Math.round(st.usage.five * 100) + '% 5h'].filter(Boolean).join(' · ') : Math.round(u * 100) + '% left';
+  drawPotion(document.getElementById('potion'), u == null ? 0 : 1 - u);
+  if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : st.usage.source === 'claude' ? [st.usage.week != null && Math.round((1 - st.usage.week) * 100) + '% week', st.usage.five != null && Math.round((1 - st.usage.five) * 100) + '% session'].filter(Boolean).join(' · ') : Math.round((1 - u) * 100) + '% used';
   renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, LOOKS);
   // alert when an agent newly needs you
   const waiting = st.agents.filter((a) => a.status === 'waiting');
@@ -267,12 +268,12 @@ function chime(f1 = 880, f2 = 1320) {
 // click the potion to set how much usage is left (see /usage in Claude Code): inline input, no browser prompt
 {
   const row = document.querySelector('.potion-row'), txt = document.getElementById('potion-text');
-  row.style.cursor = 'pointer'; row.title = 'Click to set how much usage you have left (see /usage in Claude Code)';
+  row.style.cursor = 'pointer'; row.title = 'Plan usage used, synced from Claude Code. Click to set by hand.';
   row.addEventListener('click', () => {
     if (row.querySelector('input')) return;
     const cur = lastState?.usage?.remaining;
-    txt.innerHTML = '<input id="usage-in" inputmode="numeric" placeholder="% left" size="5"><span class="cap" style="display:inline;margin-left:6px">enter ↵</span>';
-    const inp = txt.querySelector('input'); inp.value = cur != null ? Math.round(cur * 100) : ''; inp.focus(); inp.select();
+    txt.innerHTML = '<input id="usage-in" inputmode="numeric" placeholder="% used" size="5"><span class="cap" style="display:inline;margin-left:6px">enter ↵</span>';
+    const inp = txt.querySelector('input'); inp.value = cur != null ? Math.round((1 - cur) * 100) : ''; inp.focus(); inp.select();
     const done = (msg) => { txt.textContent = msg; };
     inp.addEventListener('keydown', async (e) => {
       if (e.key === 'Escape') return render(lastState);
@@ -281,17 +282,35 @@ function chime(f1 = 880, f2 = 1320) {
       if (isNaN(n) || n < 0 || n > 100) { inp.style.outline = '2px solid #e85d5d'; return; }
       done('saving…');
       try {
-        const r = await fetch('/api/usage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ remaining: n / 100 }) });
+        const r = await fetch('/api/usage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ remaining: 1 - n / 100 }) });
         if (!r.ok) throw new Error('server said ' + r.status);
-        if (lastState) { lastState.usage = { remaining: n / 100 }; render(lastState); } // demo mode / instant feedback
+        if (lastState) { lastState.usage = { remaining: 1 - n / 100 }; render(lastState); } // demo mode / instant feedback
       } catch (err) { done('could not save: ' + err.message); console.error(err); }
     });
   });
 }
+// pixel potion bottle: round flask, cork, glass shine, bubbles; liquid level = usage used
+function drawPotion(cv, used) {
+  const W = 22, H = 28; cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const liquid = used < 0.5 ? ['#3fd0b0', '#1f8f80'] : used < 0.8 ? ['#ffc04a', '#c9862a'] : ['#ff6b7d', '#b0243a'];
+  const inFlask = (x, y) => (y >= 8 && Math.hypot(x - 10.5, y - 17.5) <= 9.5) || (y >= 3 && y < 10 && x >= 8 && x <= 13);
+  const level = 27 - Math.round(used * 17); // y where liquid starts (flask body is y 8..27)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!inFlask(x, y)) continue;
+    const edge = !inFlask(x - 1, y) || !inFlask(x + 1, y) || !inFlask(x, y - 1) || !inFlask(x, y + 1);
+    c.fillStyle = edge ? '#cfe7ffcc' : y >= level ? (x > 13 ? liquid[1] : liquid[0]) : '#ffffff22';
+    c.fillRect(x, y, 1, 1);
+  }
+  c.fillStyle = '#8a5a2b'; c.fillRect(8, 0, 6, 3); c.fillStyle = '#b07a3e'; c.fillRect(9, 0, 2, 1); // cork
+  c.fillStyle = '#e0b04a'; c.fillRect(7, 3, 8, 1); // gold band
+  c.fillStyle = '#ffffffaa'; c.fillRect(5, 13, 1, 4); c.fillRect(6, 12, 1, 1); // shine
+  if (used > 0.05) { const t = Date.now() / 400; c.fillStyle = '#ffffffcc'; c.fillRect(9 + Math.round(Math.sin(t) * 2), Math.max(level + 1, 25 - Math.floor(t % 6)), 1, 1); c.fillRect(13, Math.max(level + 1, 24 - Math.floor((t + 3) % 5)), 1, 1); }
+}
+setInterval(() => lastState && drawPotion(document.getElementById('potion'), lastState.usage?.remaining == null ? 0 : 1 - lastState.usage.remaining), 400);
 // ---------- data: live server, or demo mode ----------
 function demo() {
   const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode — fake agents'; document.body.append(note);
-  const st = { agents: [], repos: [], skills: ['commit-helper', 'test-runner', 'deploy', 'code-review'], usage: { remaining: 0.62 } };
+  const st = { agents: [], repos: [], skills: ['commit-helper', 'test-runner', 'deploy', 'code-review'], cast: { 'code-review': { count: 3, last: 2, repos: ['web-shop'] }, 'test-runner': { count: 1, last: 1, repos: ['api-server'] } }, usage: { remaining: 0.38 } };
   const repos = [['magical-library', 'main'], ['web-shop', 'feature/login'], ['notes-app', 'main'], ['api-server', 'fix/timeouts']];
   repos.forEach(([repo, branch], i) => st.agents.push({ id: 'd' + i, repo, branch, app: 'iTerm', term: 'ttys00' + (i + 1), status: 'working', message: '' }));
   const msgs = ['Want to commit and push?', 'Claude needs your permission to use Bash', 'Should I run the tests?'];

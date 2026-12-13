@@ -13,8 +13,8 @@ process.stdin.on('data', (c) => (raw += c)).on('end', async () => {
       await fetch(`http://127.0.0.1:${process.env.MAGICAL_LIBRARY_PORT || 4747}/api/limits`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(rl), signal: AbortSignal.timeout(800) });
     } catch {}
   }
-  const pct = (w) => (w && w.used_percentage != null ? Math.max(0, Math.round(100 - w.used_percentage)) + '%' : null);
+  const pct = (w) => (w && w.used_percentage != null ? Math.round(w.used_percentage) + '%' : null);
   const wk = pct(rl?.seven_day), fh = pct(rl?.five_hour);
   const dir = path.basename(j.workspace?.current_dir || j.cwd || '');
-  process.stdout.write(`✦ ${dir}` + (wk ? ` · ${wk} weekly left` : '') + (fh ? ` · ${fh} 5h left` : ''));
+  process.stdout.write(`✦ ${dir}` + (fh ? ` · session ${fh} used` : '') + (wk ? ` · week ${wk} used` : ''));
 });

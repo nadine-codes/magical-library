@@ -14,6 +14,9 @@ const USAGE_FILE = path.join(os.homedir(), '.claude', 'magical-library-usage.jso
 let usage = { remaining: null };
 try { usage = JSON.parse(fs.readFileSync(USAGE_FILE, 'utf8')); } catch {}
 const clients = new Set();
+// spells = skills agents actually cast: name -> { count, last, repos[] }
+const CAST_FILE = path.join(os.homedir(), '.claude', 'magical-library-spells.json');
+let cast = {}; try { cast = JSON.parse(fs.readFileSync(CAST_FILE, 'utf8')); } catch {}
 
 const STATUS = {
   SessionStart: 'idle',
@@ -38,7 +41,7 @@ function skills() {
 function state() {
   const list = [...agents.values()].sort((a, b) => a.started - b.started);
   const repos = [...new Set(list.map((a) => a.repo))];
-  return { agents: list, repos, skills: skills(), usage };
+  return { agents: list, repos, skills: skills(), cast, usage };
 }
 
 function broadcast() {
@@ -50,6 +53,12 @@ function handleEvent(ev, headers) {
   const id = ev.session_id || 'unknown';
   const name = ev.hook_event_name;
   if (name === 'SessionEnd') { agents.delete(id); return; }
+  if (name === 'PreToolUse' && ev.tool_name === 'Skill' && ev.tool_input?.skill) {
+    const k = String(ev.tool_input.skill).slice(0, 80), repo = path.basename(ev.cwd || '') || '?';
+    const c = (cast[k] ||= { count: 0, last: 0, repos: [] });
+    c.count++; c.last = Date.now(); if (!c.repos.includes(repo)) c.repos.push(repo);
+    fs.writeFile(CAST_FILE, JSON.stringify(cast), () => {});
+  }
   const cwd = ev.cwd || '';
   const a = agents.get(id) || { id, started: Date.now() };
   Object.assign(a, {
