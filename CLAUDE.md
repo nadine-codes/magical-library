@@ -9,3 +9,4 @@
 - Never edit `~/.claude/settings.json` without making a backup first.
 - Test: `node server/server.js`, then `./scripts/demo.sh`, then `curl localhost:4747/api/state`.
 - Keep usage low: small focused edits, no big rewrites.
+- Screenshots for the NewTv.Dev stream: save them inside the project (docs/shots/NN-name.png) and open them with Read. Only images read from inside the project are broadcast; scratchpad images are not.
