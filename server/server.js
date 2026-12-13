@@ -6,7 +6,7 @@ const path = require('path');
 const os = require('os');
 const { execFile } = require('child_process');
 
-const PORT = Number(process.env.PORT) || 4747;
+const PORT = Number(process.env.MAGICAL_LIBRARY_PORT || process.env.PORT) || 4747;
 const WEB = path.join(__dirname, '..', 'web');
 const agents = new Map(); // session_id -> agent
 // usage left, 0..1, set via POST /api/usage (click the potion); saved so it survives restarts

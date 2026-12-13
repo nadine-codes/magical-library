@@ -561,7 +561,11 @@ function demo() {
   tick(); setInterval(tick, 4000);
   const fq = new URLSearchParams(location.search).get('focus'); if (fq) setTimeout(() => focusAgent('d' + fq), 300); // ?focus=N zooms on demo agent N
 }
-if (new URLSearchParams(location.search).has('demo') || location.protocol === 'file:') demo();
+if (new URLSearchParams(location.search).has('demo') || location.protocol === 'file:') {
+  demo();
+  const tell = document.getElementById('tell-agent'); tell.hidden = false; // the "install it yourself" prompt, for visitors to the demo
+  document.getElementById('tell-copy').onclick = async (e) => { await navigator.clipboard.writeText(document.getElementById('tell-text').textContent); e.target.textContent = '✅ Copied'; setTimeout(() => e.target.textContent = '📋 Copy', 1800); };
+}
 else {
   let got = false;
   const es = new EventSource('api/stream');

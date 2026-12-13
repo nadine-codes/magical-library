@@ -14,6 +14,16 @@ Each terminal window running an agent becomes a little witch or wizard. When an 
 
 ## Install
 
+**Easiest: tell your agent.** Paste this into Claude Code (or any coding agent):
+
+```text
+Read https://github.com/nadine-codes/magical-library/blob/main/AGENTS.md and install Magical Library for me.
+```
+
+It follows [AGENTS.md](AGENTS.md), asks before it touches your settings, and backs them up first.
+
+**Or by hand:**
+
 Requirements: Node.js 18+ (no npm packages needed), macOS or Linux, `curl`.
 
 ```sh
