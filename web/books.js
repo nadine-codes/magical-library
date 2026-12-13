@@ -11,7 +11,9 @@ export function renderBooks(el, st, lookOf) {
   if (el.dataset.sig === sig) return; el.dataset.sig = sig;
   if (!lib.length) { el.innerHTML = '<span class="cap">no repos yet: start Claude Code in a repo</span>'; return; }
   el.innerHTML = '';
-  lib.forEach((r, i) => {
+  const MAX = 8; // the shelf holds 8: open repos first, then the most recently used
+  if (lib.length > MAX) { const more = document.createElement('span'); more.className = 'book-more'; more.textContent = '+' + (lib.length - MAX); more.title = lib.slice(MAX).map((r) => r.name).join(', '); queueMicrotask(() => el.append(more)); }
+  lib.slice(0, MAX).forEach((r, i) => {
     const onBranch = new Set(st.agents.filter((a) => a.repo === r.name).map((a) => a.branch));
     const busy = st.agents.some((a) => a.repo === r.name && (a.status === 'working' || a.status === 'waiting'));
     const b = document.createElement('button');
