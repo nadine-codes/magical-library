@@ -38,6 +38,8 @@ Run it in the background or in its own terminal; it should keep running. It need
 
 Open **http://localhost:4747** in a browser. Then tell your user to **restart their open Claude Code sessions** so the hooks take effect. Each session appears as a familiar, and each git repo becomes a book on the shelf.
 
+**Click a familiar to jump to its terminal** (macOS, iTerm2 or Terminal). The first click makes macOS ask whether the terminal may control iTerm2/Terminal: tell your user to click **OK**. If it was denied, they can allow it in System Settings → Privacy & Security → Automation. The server prints `focus click:` and any `focus failed:` reason in its output.
+
 To check it works without restarting anything: `sh ~/magical-library/scripts/demo.sh` sends a few fake events, and `curl localhost:4747/api/state` shows them.
 
 ## Uninstall

@@ -137,7 +137,7 @@ http.createServer(async (req, res) => {
     return;
   }
   if (req.method === 'POST' && url.pathname === '/api/focus') {
-    try { const { id } = JSON.parse((await readBody(req)) || '{}'); focusTerminal(agents.get(id)); } catch {}
+    try { const { id } = JSON.parse((await readBody(req)) || '{}'); const a = agents.get(id); console.log('focus click:', a ? a.repo + ' ' + a.term + ' ' + a.app : 'unknown familiar'); focusTerminal(a); } catch {}
     res.writeHead(204).end();
     return;
   }
@@ -206,5 +206,5 @@ end tell`;
     end repeat
   end repeat
 end tell`;
-  execFile('osascript', ['-e', /iterm/i.test(a.app) ? iterm : term], () => {});
+  execFile('osascript', ['-e', /iterm/i.test(a.app) ? iterm : term], (err, out, se) => { if (err) console.log('focus failed:', String(se || err.message).trim().slice(0, 200)); });
 }
