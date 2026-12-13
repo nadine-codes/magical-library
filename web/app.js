@@ -230,15 +230,15 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
   for (let i = 0; i < 3; i++) mesh(new THREE.ConeGeometry(0.75 - i * 0.18, 1.1, 7), pick(['#3f7d3a', '#4d9443']), x, 1.1 + i * 0.7, z, court);
 }
 { // little café in the corner: stone shop with a striped awning, tables with parasols
-  const C = court, cx = -24, cz = 16.7; // back-left corner, up against the library
-  box(6, 4, 4.5, '#d8c7a8', cx, 2, cz, C); box(6.4, 0.4, 4.9, '#8f3f2a', cx, 4.2, cz, C);
-  for (let i = 0; i < 4; i++) box(6.4 - i * 1.4, 0.5, 4.9 - i * 1.1, i % 2 ? '#a84a30' : '#b5563a', cx, 4.6 + i * 0.5, cz, C); // stepped tile roof
-  box(0.2, 2.2, 1.2, '#5a3a24', cx + 3.05, 1.1, cz + 0.8, C); // door
-  box(0.2, 1.2, 1.4, '#9fd0e8', cx + 3.05, 2, cz - 1.2, C).material = mat('#ffe9b0', '#c9973c'); // warm lit window
-  for (let i = 0; i < 6; i++) box(1, 0.15, 0.78, i % 2 ? '#f4ecd8' : '#6e1a2b', cx + 3.5, 3.1 - 0.05, cz - 1.95 + i * 0.78, C).rotation.z = -0.35; // striped awning
-  
-  { // coffee-cup logo painted on the side wall, plus a small shop name by the door
-    let layer = 0; const P = (w, h, c, x, y) => box(w, h, 0.06, c, cx + x, y + 0.3, cz + 2.27 + 0.03 * layer++, C).castShadow = false; // each piece a hair in front of the last
+  const C = court, cx = -22, cz = 15.8; // wide and shallow, its back against the library's front edge
+  box(10, 4, 3, '#d8c7a8', cx, 2, cz, C); box(10.4, 0.4, 3.4, '#8f3f2a', cx, 4.2, cz, C);
+  for (let i = 0; i < 3; i++) box(10.4 - i * 1.4, 0.5, 3.4 - i * 1, i % 2 ? '#a84a30' : '#b5563a', cx, 4.6 + i * 0.5, cz, C); // stepped tile roof
+  const fz = cz + 1.5; // the long front facing the square
+  box(1.2, 2.2, 0.2, '#5a3a24', cx + 3.2, 1.1, fz + 0.05, C); // door
+  box(2.2, 1.3, 0.2, '#ffe9b0', cx + 0.6, 2, fz + 0.05, C).material = mat('#ffe9b0', '#c9973c'); // warm lit window
+  for (let i = 0; i < 7; i++) box(0.78, 0.15, 1, i % 2 ? '#f4ecd8' : '#6e1a2b', cx - 0.75 + i * 0.78, 3.05, fz + 0.5, C).rotation.x = 0.35; // striped awning
+  { // coffee-cup logo painted on the front wall
+    let layer = 0; const P = (w, h, c, x, y) => box(w, h, 0.06, c, cx - 3 + x, y + 0.3, fz + 0.02 + 0.03 * layer++, C).castShadow = false; // each piece a hair in front of the last
     P(2.6, 2.6, '#2f5d50', 0, 2.1); P(2.3, 2.3, '#3c6e5e', 0, 2.1); // painted green badge
     P(1.2, 0.9, '#f4ecd8', -0.1, 1.85); P(0.9, 0.2, '#f4ecd8', -0.1, 1.32); // cup + its rounded base
     P(0.25, 0.5, '#f4ecd8', 0.62, 1.9); P(0.1, 0.25, '#3c6e5e', 0.62, 1.9); // handle
@@ -247,7 +247,7 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
     for (const [x, y] of [[-0.4, 2.55], [-0.3, 2.75], [-0.4, 2.95], [0.1, 2.6], [0.2, 2.8], [0.1, 3.0]]) P(0.14, 0.18, '#f4ecd8', x, y); // two curls of steam
     P(0.16, 0.16, '#f2cf6b', 0.55, 2.95); // a little magic sparkle
   }
-  for (const [tx, tz, pc] of [[-17, 17.5, '#6e1a2b'], [-17.5, 22.5, '#2f5d50'], [-22.5, 23, '#2b3f73']]) {
+  for (const [tx, tz, pc] of [[-14.5, 21, '#6e1a2b'], [-19.5, 22.5, '#2f5d50'], [-24.5, 21.5, '#2b3f73']]) {
     mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 10), '#f4ecd8', tx, 1.1, tz, C); box(0.15, 1.1, 0.15, '#3a2418', tx, 0.55, tz, C);
     box(0.08, 2.4, 0.08, '#3a2418', tx, 2.2, tz, C); mesh(new THREE.ConeGeometry(1.6, 0.7, 8), pc, tx, 3.3, tz, C); // parasol
     for (const [dx, dz] of [[1.1, 0], [-1.1, 0], [0, 1.1]]) box(0.6, 0.6, 0.6, '#5a3a24', tx + dx, 0.3, tz + dz, C);
