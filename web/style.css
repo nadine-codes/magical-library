@@ -261,3 +261,7 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 #tell-agent[hidden] { display: none; } #tell-agent b { grid-column: 1 / -1; letter-spacing: 1px; }
 #tell-agent code { font: inherit; background: #fffaf0; border: 1px solid #c9973c; padding: 5px 7px; user-select: all; }
 #tell-agent button { font: inherit; padding: 6px 10px; background: #6e1a2b; color: #f3dfa8; border: 2px solid #c9973c; cursor: pointer; }
+#tell-agent { width: 256px; grid-template-columns: 1fr; gap: 7px; text-align: center; padding: 10px 12px; }
+#tell-agent b { line-height: 1.4; } #tell-agent code { text-align: left; line-height: 1.35; overflow-wrap: anywhere; }
+#tell-agent button { width: 100%; }
+#tell-agent b { letter-spacing: 0; }
