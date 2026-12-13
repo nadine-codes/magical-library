@@ -34,11 +34,11 @@ export function addArchitecture(scene) {
   box(g, 24.4, 0.5, 1.4, RIB, 0, 18.2, -10.2); box(g, 1.4, 0.5, 24.4, RIB, -12.2, 18.2, 2);
 
   // balcony along the left wall
-  box(g, 3, 0.4, 17.3, WOOD_L, -10.5, 5.2, -0.85);
-  box(g, 3.1, 0.25, 17.4, '#c9973c', -10.5, 4.95, -0.85); // gilded edge
-  for (let z = -9.2; z <= 7.6; z += 0.8) box(g, 0.12, 1.0, 0.12, WOOD, -9.1, 5.9, z);
-  box(g, 0.2, 0.15, 17.3, WOOD_L, -9.1, 6.45, -0.85);
-  for (const z of [-9, -3.5, 2, 7.4]) box(g, 0.35, 5, 0.35, WOOD, -9.2, 2.5, z);
+  box(g, 3, 0.4, 18.4, WOOD_L, -10.5, 5.2, -0.3);
+  box(g, 3.1, 0.25, 18.5, '#c9973c', -10.5, 4.95, -0.3); // gilded edge
+  for (let z = -9.2; z <= 6; z += 0.8) box(g, 0.12, 1.0, 0.12, WOOD, -9.1, 5.9, z);
+  box(g, 0.2, 0.15, 15.6, WOOD_L, -9.1, 6.45, -1.6);
+  for (const z of [-9, -3.5, 2, 8.7]) box(g, 0.35, 5, 0.35, WOOD, -9.2, 2.5, z);
   // shelves up on the balcony
   for (const z of [-7, -2.5, 2]) {
     box(g, 0.8, 3, 3.4, WOOD, -11.6, 6.9, z);

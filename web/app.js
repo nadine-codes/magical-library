@@ -230,10 +230,10 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
   for (let i = 0; i < 3; i++) mesh(new THREE.ConeGeometry(0.75 - i * 0.18, 1.1, 7), pick(['#3f7d3a', '#4d9443']), x, 1.1 + i * 0.7, z, court);
 }
 { // little café in the corner: stone shop with a striped awning, tables with parasols
-  const C = court, cx = -25.5, cz = 19; // long and shallow, continuing the library's left wall straight out
-  box(3, 4, 10, '#d8c7a8', cx, 2, cz, C); box(3.4, 0.4, 10.4, '#8f3f2a', cx, 4.2, cz, C);
-  for (let i = 0; i < 3; i++) box(3.4 - i * 1, 0.5, 10.4 - i * 1.4, i % 2 ? '#a84a30' : '#b5563a', cx, 4.6 + i * 0.5, cz, C); // stepped tile roof
-  const fx = cx + 1.5; // the long front, facing the square
+  const C = court, cx = -24.9, cz = 19; // long and shallow, continuing the library's left wall straight out
+  box(4.2, 4, 10, '#d8c7a8', cx, 2, cz, C); box(4.6, 0.4, 10.4, '#8f3f2a', cx, 4.2, cz, C);
+  for (let i = 0; i < 3; i++) box(4.6 - i * 1.2, 0.5, 10.4 - i * 1.4, i % 2 ? '#a84a30' : '#b5563a', cx, 4.6 + i * 0.5, cz, C); // stepped tile roof
+  const fx = cx + 2.1; // the long front, facing the square
   box(0.2, 2.2, 1.2, '#5a3a24', fx + 0.05, 1.1, cz - 3.2, C); // door
   box(0.2, 1.3, 2.2, '#ffe9b0', fx + 0.05, 2, cz - 0.6, C).material = mat('#ffe9b0', '#c9973c'); // warm lit window
   for (let i = 0; i < 7; i++) box(1, 0.15, 0.78, i % 2 ? '#f4ecd8' : '#6e1a2b', fx + 0.5, 3.05, cz + 0.75 - i * 0.78, C).rotation.z = -0.35; // striped awning
