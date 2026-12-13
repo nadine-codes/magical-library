@@ -70,10 +70,14 @@ for (let x = -9; x <= 9; x += 6) { // pillars
 }
 // stained glass: tall arched windows between pillars, rose window in centre
 const glass = ['#d65a6e', '#e0b04a', '#5aa3d6', '#8a6bd1', '#5ec29a'];
+function pointedTop(cx, z, parent = scene) { // stepped gothic point in glass, capped in gold, lined up with the 4-wide pane grid
+  for (const [j, cols] of [[7, [0, 1, 2, 3]], [8, [1, 2]]]) for (const i of cols) { const c = glass[(i + j) % 5]; box(0.7, 0.7, 0.2, c, cx - 1.05 + i * 0.7, 3 + j * 0.7, z, parent).material = mat(c, c); }
+  box(0.7, 0.7, 0.2, '#e0b04a', cx, 3 + 9 * 0.7, z, parent).material = mat('#e0b04a', '#7a5a10');
+}
 for (const x of [-6, 6]) {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++)
     box(0.7, 0.7, 0.2, glass[(i + j) % glass.length], x - 1.05 + i * 0.7, 3 + j * 0.7, FLOOR.z0 + 0.05).material = mat(glass[(i + j) % 5], glass[(i + j) % 5]);
-  mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.2, 8, 1, false, 0, Math.PI), '#e0b04a', x, 7.9, FLOOR.z0 + 0.05).rotation.x = Math.PI / 2;
+  pointedTop(x, FLOOR.z0 + 0.05);
 }
 {
   const rose = new THREE.Group(); rose.position.set(0, 8, FLOOR.z0 + 0.1); scene.add(rose);
@@ -86,9 +90,9 @@ for (const x of [-6, 6]) {
 }
 { // stained glass window on the front stretch of the left wall
   const wg = new THREE.Group(); wg.position.set(FLOOR.x0 + 0.06, 0, 10.5); wg.rotation.y = Math.PI / 2; scene.add(wg);
-  box(3.4, 6, 0.1, '#b9a585', 0, 5.2, -0.05, wg);
+  box(3.4, 7.2, 0.1, '#b9a585', 0, 5.6, -0.05, wg);
   for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { const c = glass[(i + j) % glass.length]; box(0.7, 0.7, 0.2, c, -1.05 + i * 0.7, 3 + j * 0.7, 0, wg).material = mat(c, c); }
-  mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.2, 8, 1, false, 0, Math.PI), '#e0b04a', 0, 7.9, 0, wg).rotation.x = Math.PI / 2;
+  pointedTop(0, 0, wg);
 }
 // banners (original sigil: gold star over open book)
 for (const x of [-9, -3, 3, 9]) {
@@ -133,7 +137,7 @@ function table(x, z) {
   candles.push(f);
   const l = new THREE.PointLight('#ffb347', 6, 7, 1.6); l.position.set(x + 0.9, 2.6, z); scene.add(l);
 }
-table(-3.5, -4); table(3.5, -4); table(0, 3.5); table(-4, 10.5); table(4, 10.5);
+table(-3.5, -4); table(3.5, -4); table(0, 3.5); table(-4, 11.4); table(4, 11.4);
 
 // ---------- secret garden out back (x 13..26) ----------
 const garden = new THREE.Group(); scene.add(garden);
@@ -181,6 +185,12 @@ for (let i = 0; i < 110; i++) {
   if (Math.hypot(x - 20, z + 1) < 5) continue;
   box(0.25, 0.25, 0.25, pick(FLOWERS), x, 0.25, z, garden);
 }
+// floating name signs for places (HTML, projected every frame)
+const SIGNS = [];
+function placeSign(name, sub, x, y, z) {
+  const el = document.createElement('div'); el.className = 'place-sign'; el.innerHTML = '<b>' + name + '</b><small>' + sub + '</small>';
+  document.getElementById('labels').append(el); SIGNS.push({ el, p: new THREE.Vector3(x, y, z) });
+}
 // ---------- the wider world: forest ground, a stone courtyard out front, trees all around ----------
 box(100, 0.4, 90, '#3a6431', 8, -0.45, 8).castShadow = false;
 const court = new THREE.Group(); scene.add(court); court.position.x = 14; // front right, in front of library and garden
@@ -204,12 +214,14 @@ for (const [x0, z] of [[-12, 27.2], [2, 27.2]]) { // flower beds along the far e
   box(10, 0.5, 1, '#7a5236', x0 + 5, 0.25, z, court);
   for (let i = 0; i < 18; i++) box(0.3, rnd(0.3, 0.6), 0.3, pick(FLOWERS.concat(['#5f9e48', '#5f9e48'])), x0 + 0.3 + i * 0.53, 0.6, z + rnd(-0.25, 0.25), court);
 }
-mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.33, 24), '#6e6052', 0, -0.11, 20.5, court);
-for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2; box(0.9, 0.36, 0.5, k % 2 ? '#e3d4b6' : '#c9973c', Math.cos(a) * 4.3, -0.09, 20.5 + Math.sin(a) * 4.3, court).rotation.y = -a; }
-mesh(new THREE.CylinderGeometry(3.9, 3.9, 0.34, 20), '#a8957a', 0, -0.1, 20.5, court); // round mosaic
-mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.36, 20), '#8f7f6a', 0, -0.09, 20.5, court);
-for (let k = 0; k < 8; k++) { const p = box(0.5, 0.38, 3.2, k % 2 ? '#c9973c' : '#6e1a2b', 0, -0.08, 20.5, court); p.rotation.y = (k / 8) * Math.PI; }
-mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.4, 12), '#e0b04a', 0, -0.06, 20.5, court, '#7a5a10');
+{ // compass-star mosaic laid in square tiles on the grid, so its edges stay crisp in pixel art
+  for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
+    const d = Math.max(Math.abs(i), Math.abs(j)), md = Math.abs(i) + Math.abs(j);
+    const c = d === 5 ? ((i + j) % 2 ? '#c9973c' : '#e3d4b6') : d === 4 ? '#6e6052'
+      : md <= 1 ? '#f2c14e' : (i === 0 || j === 0) ? '#c9973c' : md <= 3 ? '#6e1a2b' : Math.abs(i) === Math.abs(j) ? '#2b3f73' : '#a8957a';
+    box(0.96, 0.36, 0.96, c, i, -0.08, 20.5 + j, court).castShadow = false;
+  }
+}
 for (const [x, z, r] of [[-8, 17, Math.PI / 2], [8, 17, Math.PI / 2], [-8, 24, Math.PI / 2], [8, 24, Math.PI / 2]]) { // benches
   const b = box(2.4, 0.25, 0.8, '#5b4a6e', x, 0.75, z, court); b.rotation.y = r; box(0.25, 0.75, 0.6, '#3d3350', x, 0.37, z - 0.9, court); box(0.25, 0.75, 0.6, '#3d3350', x, 0.37, z + 0.9, court);
 }
@@ -225,6 +237,14 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
   box(0.2, 1.2, 1.4, '#9fd0e8', cx + 3.05, 2, cz - 1.2, C).material = mat('#ffe9b0', '#c9973c'); // warm lit window
   for (let i = 0; i < 6; i++) box(1, 0.15, 0.78, i % 2 ? '#f4ecd8' : '#6e1a2b', cx + 3.5, 3.1 - 0.05, cz - 1.95 + i * 0.78, C).rotation.z = -0.35; // striped awning
   box(0.15, 0.8, 2.4, '#3a2418', cx + 3.1, 3.7, cz - 0.2, C); box(0.17, 0.5, 1.8, '#e0b04a', cx + 3.12, 3.7, cz - 0.2, C).material = mat('#e0b04a', '#7a5a10'); // sign
+  { // rooftop board (3D) + a readable floating name sign (HTML, like the agents' tags)
+    const board = box(6, 1.8, 0.25, '#3a1420', cx + 0.6, 8.1, cz + 0.6, C); board.rotation.y = Math.atan2(22, 28);
+    const trim = box(6.3, 0.2, 0.3, '#e0b04a', cx + 0.6, 9.05, cz + 0.6, C); trim.rotation.y = board.rotation.y; trim.material = mat('#e0b04a', '#7a5a10');
+    placeSign('☕ Hocus Mocha', 'enchanted coffee', court.position.x + cx + 0.6, 7.6, cz + 0.6);
+    for (const o of [-2.6, 2.6]) box(0.22, 2.4, 0.22, '#3a2418', cx + 0.6 + o * 0.79, 6.6, cz + 0.6 - o * 0.62, C);
+    mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.7, 10), '#f4ecd8', cx - 1.6, 6.75, cz - 1.2, C); // a giant cup on the roof
+    for (let k = 0; k < 3; k++) mesh(new THREE.SphereGeometry(0.22 - k * 0.04, 6, 5), '#ffffff', cx - 1.6 + Math.sin(k) * 0.2, 7.4 + k * 0.45, cz - 1.2, C, '#d8d0ff'); // magic steam
+  }
   for (const [tx, tz, pc] of [[-17, 17, '#6e1a2b'], [-17.5, 21.5, '#2f5d50'], [-22.5, 17.5, '#2b3f73']]) {
     mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 10), '#f4ecd8', tx, 1.1, tz, C); box(0.15, 1.1, 0.15, '#3a2418', tx, 0.55, tz, C);
     box(0.08, 2.4, 0.08, '#3a2418', tx, 2.2, tz, C); mesh(new THREE.ConeGeometry(1.6, 0.7, 8), pc, tx, 3.3, tz, C); // parasol
@@ -264,7 +284,7 @@ for (const [i, look] of [[0, LOOKS[2]], [1, LOOKS[3]]]) {
 const WAYPOINTS = [[-5, -7], [5, -7], [0, -7], [-5, -1], [5, -1], [-2, 1], [2, 1], [-4, 6], [4, 6], [0, -2], [10, -3], [10, 3], [-10, -8], [10, -8]];
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const ROUTES = { // how to walk into (and back out of) each zone
-  balcony: [V3(-2.4, 0, 7.15), V3(-9.4, 5.4, 7.15), V3(-10.4, 5.4, 6.2)],
+  balcony: [V3(-2.4, 0, 7.6), V3(-9.4, 5.4, 7.6), V3(-10.4, 5.4, 6.2)],
   garden: [V3(11, 0, -1), V3(14.5, 0, -1)],
   courtyard: [V3(7, 0, 13.5)],
 };
@@ -282,13 +302,18 @@ function trip(a) { // a working familiar picks somewhere new to walk
   else go(a, 'floor', V3(...xz(pick(WAYPOINTS))));
 }
 const seatFor = (i) => DESK_SEATS[i % DESK_SEATS.length];
+function npcLife(a, t) { // a resting reader stretches their legs every so often, then sits back down
+  a.wake ??= t + rnd(15, 40);
+  if (a.status === 'idle' && t > a.wake) { a.status = 'stroll'; a.back = t + rnd(15, 30); trip(a); }
+  else if (a.status === 'stroll' && t > a.back) { a.status = 'idle'; go(a, 'floor', V3(a.home.x, 0, a.home.z), a.home); a.wake = t + rnd(40, 90); }
+}
 const actors = new Map(); // id -> {w, look, target, idx}
 let lookIdx = 0;
 const mainIdx = () => Math.min(LOOKS.length - 1, Math.max(0, +localStorage.getItem('ml-main') || 0));
 const lookOrder = () => [LOOKS[mainIdx()], ...LOOKS.filter((_, i) => i !== mainIdx())];
 const npcs = lookOrder().slice(-3).map((look, k) => {
   const w = makeWizard(look, scene), s = DESK_SEATS[DESK_SEATS.length - 1 - k * 3];
-  const a = { w, look, target: V3(s.x, 0, s.z), path: [], zone: 'floor', sit: k < 2 ? s : null, status: k < 2 ? 'idle' : 'stroll' };
+  const a = { w, look, target: V3(s.x, 0, s.z), path: [], zone: 'floor', sit: k < 2 ? s : null, home: k < 2 ? s : null, status: k < 2 ? 'idle' : 'stroll' };
   w.g.position.copy(a.target); return a;
 });
 function syncActors(agents) {
@@ -602,6 +627,7 @@ const v = new THREE.Vector3();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   for (const a of [...actors.values(), ...npcs]) {
+    if (a.home) npcLife(a, t);
     const g = a.w.g, goal = a.path[0] || a.target, d = v.copy(goal).sub(g.position);
     const dist = d.length(); let moving = dist > 0.1;
     if (!moving && a.path.length) { a.path.shift(); moving = true; }
@@ -620,6 +646,7 @@ function frame() {
     a.tag.style.left = ((v.x + 1) / 2) * innerWidth + 'px';
     a.tag.style.top = ((1 - v.y) / 2) * innerHeight + 'px';
   }
+  for (const sg of SIGNS) { v.copy(sg.p).project(camera); sg.el.style.left = ((v.x + 1) / 2) * innerWidth + 'px'; sg.el.style.top = ((1 - v.y) / 2) * innerHeight + 'px'; }
   for (const f of fliers) {
     const ang = t * f.s + f.p;
     f.w.g.position.set(f.cx + Math.cos(ang) * f.r, f.h + Math.sin(t * 1.5 + f.p) * 0.6, f.cz + Math.sin(ang) * f.r);

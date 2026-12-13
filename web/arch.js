@@ -47,12 +47,12 @@ export function addArchitecture(scene) {
   // staircase down to the floor at the front
   for (let i = 0; i < 10; i++) {
     const h = (5.2 * (10 - i)) / 10;
-    box(g, 0.66, h, 1.3, i % 2 ? STONE : STONE_D, -9.3 + i * 0.66, h / 2, 7.15);
+    box(g, 0.66, h, 2.6, i % 2 ? STONE : STONE_D, -9.3 + i * 0.66, h / 2, 7.6);
   }
-  for (let i = 0; i < 10; i += 2) box(g, 0.1, 0.9, 0.1, WOOD, -9.3 + i * 0.66, (5.2 * (10 - i)) / 10 + 0.45, 6.55);
+  for (let i = 0; i < 10; i += 2) box(g, 0.1, 0.9, 0.1, WOOD, -9.3 + i * 0.66, (5.2 * (10 - i)) / 10 + 0.45, 6.3);
 
   // round clock windows on the upper left wall
-  for (const z of [-5, 3]) {
+  for (const z of [-7, -1, 5, 11]) {
     const c = new THREE.Group(); c.position.set(-11.95, 14.5, z); c.rotation.y = Math.PI / 2; g.add(c);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 0.15, 20), mat('#f3ead8', '#6b604c')); disc.rotation.x = Math.PI / 2; c.add(disc);
     for (let k = 0; k < 4; k++) {

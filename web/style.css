@@ -250,3 +250,8 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
   color: #f2cf6b; background: linear-gradient(#5a3a24, #3a2418); border: 2px solid #c9973c; box-shadow: 0 0 6px #ffcf5a44; }
 #lore-btn { order: 1; margin-left: auto; } #music { order: 2; } #mute { order: 3; }
 #lore-btn span, #music span, #mute span { width: 14px; text-align: center; }
+/* floating place names, e.g. the café */
+.place-sign { position: absolute; transform: translate(-50%, -100%); pointer-events: none; text-align: center; white-space: nowrap;
+  padding: 3px 10px 4px; background: linear-gradient(#4a1a26, #3a1420); border: 2px solid #e0b04a; box-shadow: 2px 2px 0 #0008, 0 0 10px #ffcf5a55; }
+.place-sign b { display: block; color: #f2cf6b; font: bold 13px Georgia, serif; letter-spacing: 1px; }
+.place-sign small { display: block; color: #e3d4b6; font: italic 10px Georgia, serif; }
