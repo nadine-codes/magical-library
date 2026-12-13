@@ -84,6 +84,12 @@ for (const x of [-6, 6]) {
   }
   mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.3, 8), '#e0b04a', 0, 0, 0.1, rose, '#7a5a10').rotation.x = Math.PI / 2;
 }
+{ // stained glass window on the front stretch of the left wall
+  const wg = new THREE.Group(); wg.position.set(FLOOR.x0 + 0.06, 0, 10.5); wg.rotation.y = Math.PI / 2; scene.add(wg);
+  box(3.4, 6, 0.1, '#b9a585', 0, 5.2, -0.05, wg);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { const c = glass[(i + j) % glass.length]; box(0.7, 0.7, 0.2, c, -1.05 + i * 0.7, 3 + j * 0.7, 0, wg).material = mat(c, c); }
+  mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.2, 8, 1, false, 0, Math.PI), '#e0b04a', 0, 7.9, 0, wg).rotation.x = Math.PI / 2;
+}
 // banners (original sigil: gold star over open book)
 for (const x of [-9, -3, 3, 9]) {
   box(1.2, 2.6, 0.1, '#6e1a2b', x, 9, FLOOR.z0 + 1.1);
@@ -176,14 +182,14 @@ for (let i = 0; i < 110; i++) {
   box(0.25, 0.25, 0.25, pick(FLOWERS), x, 0.25, z, garden);
 }
 // ---------- the wider world: forest ground, a stone courtyard out front, trees all around ----------
-box(240, 0.4, 240, '#3a6431', 10, -0.45, 5).castShadow = false;
+box(100, 0.4, 90, '#3a6431', 8, -0.45, 8).castShadow = false;
 const court = new THREE.Group(); scene.add(court); court.position.x = 14; // front right, in front of library and garden
-box(26, 0.3, 14, '#8f8070', 0, -0.15, 21, court).castShadow = false; // grout
+box(40, 0.3, 14, '#8f8070', -7, -0.15, 21, court).castShadow = false; // grout
 { // cobblestones, slightly varied in size and colour
   const STONES = ['#d9c8a8', '#cfbb98', '#e3d4b6', '#c4ae8a', '#d6c0a0', '#bfae96'];
   const N = 26 * 14 * 2, im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.32, 1), new THREE.MeshLambertMaterial(), N);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(); let n = 0;
-  for (let x = -12.75; x < 13; x += 1.5) for (let z = 14.4; z < 28; z += 1.05) {
+  for (let x = -26.75; x < 13; x += 1.5) for (let z = 14.4; z < 28; z += 1.05) {
     const ox = (Math.round(z / 1.05) % 2) * 0.75; // running bond
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(-0.06, 0.06));
     m4.compose(new THREE.Vector3(x + ox, -0.14, z), q, new THREE.Vector3(rnd(1.25, 1.4), 1, rnd(0.85, 0.95)));
@@ -191,9 +197,9 @@ box(26, 0.3, 14, '#8f8070', 0, -0.15, 21, court).castShadow = false; // grout
   }
   im.count = n; im.receiveShadow = true; court.add(im);
 }
-for (const z of [14.1, 27.9]) box(26.4, 0.4, 0.5, '#a8957a', 0, -0.1, z, court); // carved border
-for (const x of [-13.1, 13.1]) box(0.5, 0.4, 14.3, '#a8957a', x, -0.1, 21, court);
-for (let i = 0; i < 40; i++) box(rnd(0.2, 0.5), 0.33, rnd(0.2, 0.5), pick(['#6f9a52', '#7fa95e']), rnd(-12.5, 12.5), -0.13, rnd(14.5, 27.5), court); // moss between stones
+for (const z of [14.1, 27.9]) box(40.4, 0.4, 0.5, '#a8957a', -7, -0.1, z, court); // carved border
+for (const x of [-27.1, 13.1]) box(0.5, 0.4, 14.3, '#a8957a', x, -0.1, 21, court);
+for (let i = 0; i < 60; i++) box(rnd(0.2, 0.5), 0.33, rnd(0.2, 0.5), pick(['#6f9a52', '#7fa95e']), rnd(-26.5, 12.5), -0.13, rnd(14.5, 27.5), court); // moss between stones
 for (const [x0, z] of [[-12, 27.2], [2, 27.2]]) { // flower beds along the far edge
   box(10, 0.5, 1, '#7a5236', x0 + 5, 0.25, z, court);
   for (let i = 0; i < 18; i++) box(0.3, rnd(0.3, 0.6), 0.3, pick(FLOWERS.concat(['#5f9e48', '#5f9e48'])), x0 + 0.3 + i * 0.53, 0.6, z + rnd(-0.25, 0.25), court);
@@ -211,17 +217,32 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
   box(1.2, 0.6, 1.2, '#9c8a70', x, 0.3, z, court);
   for (let i = 0; i < 3; i++) mesh(new THREE.ConeGeometry(0.75 - i * 0.18, 1.1, 7), pick(['#3f7d3a', '#4d9443']), x, 1.1 + i * 0.7, z, court);
 }
-for (const [x, z] of [[-13, 28], [13, 28]]) { box(0.3, 3.2, 0.3, '#3d3350', x, 1.6, z, court); box(0.7, 0.7, 0.7, '#fff0b0', x, 3.4, z, court).material = mat('#fff0b0', '#ffcf5a'); }
+{ // little café in the corner: stone shop with a striped awning, tables with parasols
+  const C = court, cx = -23.5, cz = 24.5;
+  box(6, 4, 4.5, '#d8c7a8', cx, 2, cz, C); box(6.4, 0.4, 4.9, '#8f3f2a', cx, 4.2, cz, C);
+  for (let i = 0; i < 4; i++) box(6.4 - i * 1.4, 0.5, 4.9 - i * 1.1, i % 2 ? '#a84a30' : '#b5563a', cx, 4.6 + i * 0.5, cz, C); // stepped tile roof
+  box(0.2, 2.2, 1.2, '#5a3a24', cx + 3.05, 1.1, cz + 0.8, C); // door
+  box(0.2, 1.2, 1.4, '#9fd0e8', cx + 3.05, 2, cz - 1.2, C).material = mat('#ffe9b0', '#c9973c'); // warm lit window
+  for (let i = 0; i < 6; i++) box(1, 0.15, 0.78, i % 2 ? '#f4ecd8' : '#6e1a2b', cx + 3.5, 3.1 - 0.05, cz - 1.95 + i * 0.78, C).rotation.z = -0.35; // striped awning
+  box(0.15, 0.8, 2.4, '#3a2418', cx + 3.1, 3.7, cz - 0.2, C); box(0.17, 0.5, 1.8, '#e0b04a', cx + 3.12, 3.7, cz - 0.2, C).material = mat('#e0b04a', '#7a5a10'); // sign
+  for (const [tx, tz, pc] of [[-17, 17, '#6e1a2b'], [-17.5, 21.5, '#2f5d50'], [-22.5, 17.5, '#2b3f73']]) {
+    mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 10), '#f4ecd8', tx, 1.1, tz, C); box(0.15, 1.1, 0.15, '#3a2418', tx, 0.55, tz, C);
+    box(0.08, 2.4, 0.08, '#3a2418', tx, 2.2, tz, C); mesh(new THREE.ConeGeometry(1.6, 0.7, 8), pc, tx, 3.3, tz, C); // parasol
+    for (const [dx, dz] of [[1.1, 0], [-1.1, 0], [0, 1.1]]) box(0.6, 0.6, 0.6, '#5a3a24', tx + dx, 0.3, tz + dz, C);
+    box(0.15, 0.18, 0.15, '#f4ecd8', tx + 0.3, 1.24, tz, C); // a cup
+  }
+}
+for (const [x, z] of [[-27, 28], [13, 28]]) { box(0.3, 3.2, 0.3, '#3d3350', x, 1.6, z, court); box(0.7, 0.7, 0.7, '#fff0b0', x, 3.4, z, court).material = mat('#fff0b0', '#ffcf5a'); }
 // forest all around, so the world fills the screen
-for (let i = 0; i < 70; i++) {
-  const x = rnd(-45, 65), z = rnd(-45, 55);
+for (let i = 0; i < 40; i++) {
+  const x = rnd(-30, 46), z = rnd(-28, 42);
   if (x > -16 && x < 36 && z > -18 && z < 31) continue; // keep the library, courtyard and garden clear
   const s = rnd(1.1, 2.2), m = new THREE.Group(); scene.add(m); m.position.set(x, 0, z);
   box(0.6 * s, 2.5 * s, 0.6 * s, '#5a3a24', 0, 1.25 * s, 0, m);
   for (const [dx, dy, dz, r] of [[0, 3, 0, 1.6], [0.8, 2.5, 0.4, 1.1], [-0.7, 2.6, -0.3, 1.2], [0, 4, 0, 1.1]])
     mesh(new THREE.IcosahedronGeometry(r * s, 0), pick(['#3f7d3a', '#4d9443', '#356b31', '#2f5e2c']), dx * s, dy * s, dz * s, m);
 }
-for (let i = 0; i < 120; i++) { const x = rnd(-30, 50), z = rnd(-30, 45); if (x > -14 && x < 34 && z > -16 && z < 29) continue; box(0.3, 0.3, 0.3, pick(FLOWERS), x, -0.15, z); }
+for (let i = 0; i < 120; i++) { const x = rnd(-25, 42), z = rnd(-24, 38); if (x > -14 && x < 34 && z > -16 && z < 29) continue; box(0.3, 0.3, 0.3, pick(FLOWERS), x, -0.15, z); }
 // fireflies
 const flies = [];
 for (let i = 0; i < 25; i++) flies.push({ m: mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), '#fff3a0', rnd(13, 26), rnd(0.5, 4), rnd(-10, 8), garden, '#fff3a0'), p: rnd(0, 6) });
@@ -317,7 +338,7 @@ function render(st) {
   const u = st.usage?.remaining;
   drawPotion(document.getElementById('potion'), u == null ? 0 : 1 - u);
   checkUsageNotices(st.usage); usageSeen = true;
-  if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : st.usage.source === 'claude' ? [st.usage.week != null && Math.round((1 - st.usage.week) * 100) + '% week', st.usage.five != null && Math.round((1 - st.usage.five) * 100) + '% session'].filter(Boolean).join(' · ') : Math.round((1 - u) * 100) + '% used';
+  if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : st.usage.source === 'claude' ? [st.usage.week != null && Math.round((1 - st.usage.week) * 100) + '% weekly', st.usage.five != null && Math.round((1 - st.usage.five) * 100) + '% session'].filter(Boolean).join('\n') : Math.round((1 - u) * 100) + '% used';
   renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, lookOrder());
   // alert when an agent newly needs you
   const waiting = st.agents.filter((a) => a.status === 'waiting');
@@ -366,11 +387,42 @@ addEventListener('keydown', (e) => { // scroll keys: arrows pick a character, En
   } else if (e.key === 'Enter') { e.preventDefault(); document.getElementById('sound-on').click(); }
 });
 soundHint.addEventListener('click', (e) => {
-  if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); showMute(); splashDone = true; }
-  if (e.target.id === 'sound-on') { localStorage.setItem('ml-muted', '0'); showMute(); unlockAudio(); splashDone = true; }
+  if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); localStorage.setItem('ml-music', '0'); showMute(); showMusic(); splashDone = true; }
+  if (e.target.id === 'sound-on') { localStorage.setItem('ml-muted', '0'); localStorage.setItem('ml-music', '1'); showMute(); showMusic(); splashDone = true; unlockAudio(); }
   unlockCheck();
 });
-function unlockAudio() { try { ac ||= new AudioContext(); ac.resume(); } catch {} }
+function unlockAudio() { try { ac ||= new AudioContext(); ac.resume(); if (splashDone) setMusic(musicOn()); } catch {} }
+// ---------- background music: an original music-box lullaby composed in code, loops forever ----------
+const musicOn = () => localStorage.getItem('ml-music') !== '0';
+let musicGain = null, musicTimer = null, musicStep = 0, musicNext = 0;
+const CHORDS = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2], [0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, 2, 5]]; // I vi IV V, twice
+const MELODY = [12, 16, 19, 16, 9, 12, 16, 12, 5, 9, 12, 9, 7, 11, 14, 11, 16, 19, 24, 19, 12, 16, 21, 16, 9, 12, 17, 12, 7, 14, 17, 19]; // four notes per bar
+function note(semi, t, dur, vol, type = 'sine') {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = 261.63 * 2 ** (semi / 12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(musicGain); o.start(t); o.stop(t + dur + 0.05);
+}
+function scheduleMusic() {
+  while (musicNext < ac.currentTime + 0.6) {
+    const bar = Math.floor(musicStep / 4) % CHORDS.length, beat = musicStep % 4, t = musicNext;
+    if (beat === 0) for (const n of CHORDS[bar]) note(n - 12, t, 2.6, 0.035, 'triangle'); // soft chord
+    note(MELODY[musicStep % MELODY.length], t, 1.1, 0.05); // music-box melody
+    if (beat === 2) note(CHORDS[bar][0] + 24, t + 0.33, 0.8, 0.015); // twinkle
+    musicStep++; musicNext += 0.66;
+  }
+}
+function setMusic(on) {
+  if (!ac) return;
+  if (!musicGain) { musicGain = ac.createGain(); musicGain.connect(ac.destination); }
+  musicGain.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, 0.3);
+  if (on && !musicTimer) { musicNext = ac.currentTime + 0.2; musicTimer = setInterval(scheduleMusic, 200); scheduleMusic(); }
+  if (!on && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+}
+const musicBtn = document.getElementById('music');
+const showMusic = () => { musicBtn.textContent = '♫'; musicBtn.classList.toggle('off', !musicOn()); musicBtn.title = musicOn() ? 'Music on. Click to turn off' : 'Music off. Click to turn on'; };
+musicBtn.onclick = () => { localStorage.setItem('ml-music', musicOn() ? '0' : '1'); showMusic(); unlockAudio(); setMusic(musicOn()); };
+showMusic();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlockAudio);
 setInterval(unlockCheck, 1000); unlockCheck();
 function unlockCheck() { soundHint.hidden = splashDone && !location.search.includes('soundprompt'); }
@@ -538,6 +590,12 @@ canvas.addEventListener('pointermove', (e) => {
 addEventListener('pointerup', () => { drag = null; });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); userZoom = Math.max(0.6, Math.min(2.5, userZoom * Math.exp(-e.deltaY * 0.0015))); }, { passive: false });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !focusId) { camHome.copy(HOME); userZoom = START_ZOOM; } });
+{ // + / - zoom buttons, bottom left
+  const z = document.createElement('div'); z.id = 'zoom';
+  z.innerHTML = '<button data-z="1.25" title="Zoom in">+</button><button data-z="0.8" title="Zoom out">−</button>';
+  z.onclick = (e) => { const k = +e.target.dataset.z; if (k) userZoom = Math.max(0.6, Math.min(2.5, userZoom * k)); };
+  document.body.append(z);
+}
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 canvas.addEventListener('click', (e) => {
   if (dragged) { dragged = false; return; } // end of a drag, not a click

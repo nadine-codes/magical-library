@@ -69,11 +69,12 @@ export function addArchitecture(scene) {
   const ch = new THREE.Group(); ch.position.set(0, 13, -2.5); g.add(ch);
   ch.add(new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.12, 4, 12), mat('#c9973c'))).rotation.x = Math.PI / 2;
   ch.add(new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.1, 4, 10), mat('#c9973c'))).rotation.x = Math.PI / 2;
-  box(ch, 0.1, 5, 0.1, '#5a4a30', 0, 2.5, 0);
+  for (let y = 0.4; y < 5; y += 0.45) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 4, 8), mat('#c9973c')); l.position.y = y; l.rotation.y = (y * 2.2) % Math.PI; ch.add(l); } // gold chain
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2, x = Math.cos(a) * 1.9, z = Math.sin(a) * 1.9;
-    box(ch, 0.16, 0.4, 0.16, '#f6eedc', x, 0.3, z);
-    box(ch, 0.1, 0.18, 0.1, '#ffcf5a', x, 0.6, z).material = mat('#ffcf5a', '#ffb030');
+    box(ch, 0.18, 0.45, 0.18, '#ffe27a', x, 0.32, z).material = new THREE.MeshBasicMaterial({ color: '#ffe27a' });
+    box(ch, 0.04, 0.08, 0.04, '#2a1a10', x, 0.58, z);
+    box(ch, 0.1, 0.2, 0.1, '#fff3b0', x, 0.72, z).material = new THREE.MeshBasicMaterial({ color: '#fff3b0' });
   }
   const light = new THREE.PointLight('#ffc070', 14, 16, 1.4); light.position.set(0, 12.5, -2.5); scene.add(light);
 

@@ -54,7 +54,9 @@ export function addAtmosphere({ scene, sun, hemi, candles, wallZ = -10 }) {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, h, 6), wax); body.position.y = h / 2; g.add(body);
     const wk = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.04), wick); wk.position.y = h + 0.05; g.add(wk);
     const f = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 5), flame); f.position.y = h + 0.2; g.add(f);
-    g.position.set(-10 + Math.random() * 20, 8.5 + Math.random() * 2.5, -8 + Math.random() * 14);
+    let fx = -10 + Math.random() * 20; const fz = -8 + Math.random() * 14;
+    if (Math.hypot(fx, fz + 2.5) < 3.8) fx += fx < 0 ? -4.5 : 4.5; // keep clear of the chandelier
+    g.position.set(fx, 8.5 + Math.random() * 2.5, fz);
     scene.add(g);
     const gl = glow(g.position.clone().setY(g.position.y + h + 0.15), '#ffc061', 1.3);
     floaters.push({ g, gl, base: g.position.y, p: Math.random() * 6, h });
