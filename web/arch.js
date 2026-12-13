@@ -34,11 +34,11 @@ export function addArchitecture(scene) {
   box(g, 24.4, 0.5, 1.4, RIB, 0, 18.2, -10.2); box(g, 1.4, 0.5, 24.4, RIB, -12.2, 18.2, 2);
 
   // balcony along the left wall
-  box(g, 3, 0.4, 18.4, WOOD_L, -10.5, 5.2, -0.3);
-  box(g, 3.1, 0.25, 18.5, '#c9973c', -10.5, 4.95, -0.3); // gilded edge
+  box(g, 3, 0.4, 18, WOOD_L, -10.5, 5.2, -0.5);
+  box(g, 3.1, 0.25, 18.1, '#c9973c', -10.5, 4.95, -0.5); // gilded edge
   for (let z = -9.2; z <= 6; z += 0.8) box(g, 0.12, 1.0, 0.12, WOOD, -9.1, 5.9, z);
   box(g, 0.2, 0.15, 15.6, WOOD_L, -9.1, 6.45, -1.6);
-  for (const z of [-9, -3.5, 2, 8.7]) box(g, 0.35, 5, 0.35, WOOD, -9.2, 2.5, z);
+  for (const z of [-9, -3.5, 2, 8.3]) box(g, 0.35, 5, 0.35, WOOD, -9.2, 2.5, z);
   // shelves up on the balcony
   for (const z of [-7, -2.5, 2]) {
     box(g, 0.8, 3, 3.4, WOOD, -11.6, 6.9, z);
@@ -47,7 +47,7 @@ export function addArchitecture(scene) {
   // staircase down to the floor at the front
   for (let i = 0; i < 10; i++) {
     const h = (5.2 * (10 - i)) / 10;
-    box(g, 0.66, h, 2.6, i % 2 ? STONE : STONE_D, -9.3 + i * 0.66, h / 2, 7.6);
+    box(g, 0.66, h, 2.2, i % 2 ? STONE : STONE_D, -9.3 + i * 0.66, h / 2, 7.4);
   }
   for (let i = 0; i < 10; i += 2) box(g, 0.1, 0.9, 0.1, WOOD, -9.3 + i * 0.66, (5.2 * (10 - i)) / 10 + 0.45, 6.3);
 

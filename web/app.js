@@ -247,7 +247,7 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
     for (const [x, y] of [[-0.4, 2.55], [-0.3, 2.75], [-0.4, 2.95], [0.1, 2.6], [0.2, 2.8], [0.1, 3.0]]) P(0.14, 0.18, '#f4ecd8', x, y); // two curls of steam
     P(0.16, 0.16, '#f2cf6b', 0.55, 2.95); // a little magic sparkle
   }
-  for (const [tx, tz, pc] of [[-20.5, 17.5, '#6e1a2b'], [-20.5, 23, '#2f5d50'], [-16, 20.5, '#2b3f73']]) {
+  for (const [tx, tz, pc] of [[-18.3, 17, '#6e1a2b'], [-18.3, 23.2, '#2f5d50'], [-13.8, 20.2, '#2b3f73']]) {
     mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 10), '#f4ecd8', tx, 1.1, tz, C); box(0.15, 1.1, 0.15, '#3a2418', tx, 0.55, tz, C);
     box(0.08, 2.4, 0.08, '#3a2418', tx, 2.2, tz, C); mesh(new THREE.ConeGeometry(1.6, 0.7, 8), pc, tx, 3.3, tz, C); // parasol
     for (const [dx, dz] of [[1.1, 0], [-1.1, 0], [0, 1.1]]) box(0.6, 0.6, 0.6, '#5a3a24', tx + dx, 0.3, tz + dz, C);
@@ -286,7 +286,7 @@ for (const [i, look] of [[0, LOOKS[2]], [1, LOOKS[3]]]) {
 const WAYPOINTS = [[-5, -7], [5, -7], [0, -7], [-5, -1], [5, -1], [-2, 1], [2, 1], [-4, 6], [4, 6], [0, -2], [10, -3], [10, 3], [-10, -8], [10, -8]];
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const ROUTES = { // how to walk into (and back out of) each zone
-  balcony: [V3(-2.4, 0, 7.6), V3(-9.4, 5.4, 7.6), V3(-10.4, 5.4, 6.2)],
+  balcony: [V3(-2.4, 0, 7.4), V3(-9.4, 5.4, 7.4), V3(-10.4, 5.4, 6.2)],
   garden: [V3(11, 0, -1), V3(14.5, 0, -1)],
   courtyard: [V3(7, 0, 13.5)],
 };
