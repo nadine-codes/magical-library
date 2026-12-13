@@ -94,7 +94,8 @@ function handleEvent(ev, headers) {
   agents.set(id, a);
   if (cwd && a.branch) { // a git repo: remember it on the shelf, refresh its branches when something happens
     const known = library[a.repo];
-    library[a.repo] = { ...(known || {}), cwd, lastSeen: Date.now() };
+    if (known) Object.assign(known, { cwd, lastSeen: Date.now() }); // update in place: a git read may be in flight for this object
+    else library[a.repo] = { cwd, lastSeen: Date.now() };
     if (!known || name === 'SessionStart' || name === 'Stop') refreshRepo(a.repo);
   }
 }
