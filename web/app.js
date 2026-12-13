@@ -438,7 +438,7 @@ async function setMusic(on) {
   window.mlMusic = musicSrc; // for debugging
 }
 const musicBtn = document.getElementById('music');
-const showMusic = () => { musicBtn.innerHTML = '<span>🎵</span> Music'; musicBtn.classList.toggle('off', !musicOn()); musicBtn.title = musicOn() ? 'Music on. Click to turn off' : 'Music off. Click to turn on'; };
+const showMusic = () => { musicBtn.innerHTML = '<span>🎺</span> Music'; musicBtn.classList.toggle('off', !musicOn()); musicBtn.title = musicOn() ? 'Music on. Click to turn off' : 'Music off. Click to turn on'; };
 musicBtn.onclick = () => { localStorage.setItem('ml-music', musicOn() ? '0' : '1'); showMusic(); unlockAudio(); setMusic(musicOn()); };
 showMusic();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlockAudio);
