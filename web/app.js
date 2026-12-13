@@ -234,17 +234,19 @@ function render(st) {
   banner.hidden = !waiting.length;
   if (waiting.length) banner.textContent = `✦ ${waiting.map((a) => `${a.repo}${a.branch ? ' (' + a.branch + ')' : ''} ${a.term || ''}`).join(', ')} needs you`;
   document.title = waiting.length ? `(${waiting.length}) Magical Library` : 'Magical Library';
-  if (prev && fresh.length && !muted()) chime(); // never on first load
+  // "done" fires instantly on Claude's Stop hook (turn ended, your move); "waiting" only on permission prompts / ~60s idle
+  const finished = st.agents.filter((a) => a.status === 'done' && prev?.agents.some((p) => p.id === a.id && p.status !== 'done'));
+  if (prev && !muted()) { if (fresh.length) chime(); else if (finished.length) chime(660, 880); } // never on first load
 }
 const muted = () => localStorage.getItem("ml-muted") === "1";
 const muteBtn = document.getElementById("mute");
 const showMute = () => { muteBtn.textContent = muted() ? "🔕" : "🔔"; muteBtn.title = muted() ? "Sound off — click to turn on" : "Sound on — click to mute"; };
 muteBtn.onclick = () => { localStorage.setItem("ml-muted", muted() ? "0" : "1"); showMute(); };
 showMute();
-function chime() {
+function chime(f1 = 880, f2 = 1320) {
   try {
     const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(880, ac.currentTime); o.frequency.setValueAtTime(1320, ac.currentTime + 0.12);
+    o.type = 'triangle'; o.frequency.setValueAtTime(f1, ac.currentTime); o.frequency.setValueAtTime(f2, ac.currentTime + 0.12);
     g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.5);
     o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
   } catch {}
