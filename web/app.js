@@ -401,7 +401,7 @@ fetch('music/castle-chime-dreams.mp3?v=3').then((r) => r.arrayBuffer()).then((b)
 async function setMusic(on) {
   wantMusic = on;
   if (!ac) return;
-  if (!musicGain) { musicGain = ac.createGain(); musicGain.gain.value = 0.5; musicGain.connect(ac.destination); }
+  if (!musicGain) { musicGain = ac.createGain(); musicGain.gain.value = 0.22; // background level musicGain.connect(ac.destination); }
   if (!on) { if (musicSrc) { musicSrc.stop(); musicSrc = null; } return; }
   if (musicSrc || !musicData) return;
   if (!musicBuf) musicBuf = await ac.decodeAudioData(musicData.slice(0));
@@ -421,7 +421,7 @@ function chime(f1 = 880, f2 = 1320) {
     ac ||= new AudioContext(); if (ac.state !== 'running') ac.resume();
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
     o.type = 'triangle'; o.frequency.setValueAtTime(f1, t); o.frequency.setValueAtTime(f2, t + 0.12);
-    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.5);
   } catch {}
 }
