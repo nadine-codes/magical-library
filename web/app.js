@@ -188,7 +188,7 @@ for (let i = 0; i < 110; i++) {
 // floating name signs for places (HTML, projected every frame)
 const SIGNS = [];
 function placeSign(name, sub, x, y, z) {
-  const el = document.createElement('div'); el.className = 'place-sign'; el.innerHTML = '<b>' + name + '</b><small>' + sub + '</small>';
+  const el = document.createElement('div'); el.className = 'place-sign'; el.innerHTML = '<b>' + name + '</b>' + (sub ? '<small>' + sub + '</small>' : '');
   document.getElementById('labels').append(el); SIGNS.push({ el, p: new THREE.Vector3(x, y, z) });
 }
 // ---------- the wider world: forest ground, a stone courtyard out front, trees all around ----------
@@ -236,14 +236,17 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
   box(0.2, 2.2, 1.2, '#5a3a24', cx + 3.05, 1.1, cz + 0.8, C); // door
   box(0.2, 1.2, 1.4, '#9fd0e8', cx + 3.05, 2, cz - 1.2, C).material = mat('#ffe9b0', '#c9973c'); // warm lit window
   for (let i = 0; i < 6; i++) box(1, 0.15, 0.78, i % 2 ? '#f4ecd8' : '#6e1a2b', cx + 3.5, 3.1 - 0.05, cz - 1.95 + i * 0.78, C).rotation.z = -0.35; // striped awning
-  box(0.15, 0.8, 2.4, '#3a2418', cx + 3.1, 3.7, cz - 0.2, C); box(0.17, 0.5, 1.8, '#e0b04a', cx + 3.12, 3.7, cz - 0.2, C).material = mat('#e0b04a', '#7a5a10'); // sign
-  { // rooftop board (3D) + a readable floating name sign (HTML, like the agents' tags)
-    const board = box(6, 1.8, 0.25, '#3a1420', cx + 0.6, 8.1, cz + 0.6, C); board.rotation.y = Math.atan2(22, 28);
-    const trim = box(6.3, 0.2, 0.3, '#e0b04a', cx + 0.6, 9.05, cz + 0.6, C); trim.rotation.y = board.rotation.y; trim.material = mat('#e0b04a', '#7a5a10');
-    placeSign('☕ Hocus Mocha', 'enchanted coffee', court.position.x + cx + 0.6, 7.6, cz + 0.6);
-    for (const o of [-2.6, 2.6]) box(0.22, 2.4, 0.22, '#3a2418', cx + 0.6 + o * 0.79, 6.6, cz + 0.6 - o * 0.62, C);
-    mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.7, 10), '#f4ecd8', cx - 1.6, 6.75, cz - 1.2, C); // a giant cup on the roof
-    for (let k = 0; k < 3; k++) mesh(new THREE.SphereGeometry(0.22 - k * 0.04, 6, 5), '#ffffff', cx - 1.6 + Math.sin(k) * 0.2, 7.4 + k * 0.45, cz - 1.2, C, '#d8d0ff'); // magic steam
+  
+  { // coffee-cup logo painted on the side wall, plus a small shop name by the door
+    let layer = 0; const P = (w, h, c, x, y) => box(w, h, 0.06, c, cx + x, y + 0.3, cz + 2.27 + 0.03 * layer++, C).castShadow = false; // each piece a hair in front of the last
+    P(2.6, 2.6, '#2f5d50', 0, 2.1); P(2.3, 2.3, '#3c6e5e', 0, 2.1); // painted green badge
+    P(1.2, 0.9, '#f4ecd8', -0.1, 1.85); P(0.9, 0.2, '#f4ecd8', -0.1, 1.32); // cup + its rounded base
+    P(0.25, 0.5, '#f4ecd8', 0.62, 1.9); P(0.1, 0.25, '#3c6e5e', 0.62, 1.9); // handle
+    P(1.7, 0.14, '#e0b04a', -0.1, 1.16); // gold saucer
+    P(0.5, 0.18, '#8fc46a', -0.1, 2.15); // matcha in the cup
+    for (const [x, y] of [[-0.4, 2.55], [-0.3, 2.75], [-0.4, 2.95], [0.1, 2.6], [0.2, 2.8], [0.1, 3.0]]) P(0.14, 0.18, '#f4ecd8', x, y); // two curls of steam
+    P(0.16, 0.16, '#f2cf6b', 0.55, 2.95); // a little magic sparkle
+    placeSign('☕ Java Charms', '', court.position.x + cx + 3.1, 3.9, cz - 0.2);
   }
   for (const [tx, tz, pc] of [[-17, 17, '#6e1a2b'], [-17.5, 21.5, '#2f5d50'], [-22.5, 17.5, '#2b3f73']]) {
     mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 10), '#f4ecd8', tx, 1.1, tz, C); box(0.15, 1.1, 0.15, '#3a2418', tx, 0.55, tz, C);

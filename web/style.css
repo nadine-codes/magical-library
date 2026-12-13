@@ -255,3 +255,4 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
   padding: 3px 10px 4px; background: linear-gradient(#4a1a26, #3a1420); border: 2px solid #e0b04a; box-shadow: 2px 2px 0 #0008, 0 0 10px #ffcf5a55; }
 .place-sign b { display: block; color: #f2cf6b; font: bold 13px Georgia, serif; letter-spacing: 1px; }
 .place-sign small { display: block; color: #e3d4b6; font: italic 10px Georgia, serif; }
+.place-sign { padding: 2px 8px; } .place-sign b { font-size: 11px; }
