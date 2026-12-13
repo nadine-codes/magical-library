@@ -160,10 +160,10 @@ http.createServer(async (req, res) => {
     if (m) {
       const start = m[1] ? +m[1] : Math.max(0, data.length - +m[2]), end = m[1] && m[2] ? Math.min(+m[2], data.length - 1) : data.length - 1;
       if (start > end || start >= data.length) { res.writeHead(416, { 'content-range': `bytes */${data.length}` }).end(); return; }
-      res.writeHead(206, { 'content-type': type, 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${data.length}`, 'content-length': end - start + 1 }).end(data.subarray(start, end + 1));
+      res.writeHead(206, { 'content-type': type, 'cache-control': 'no-cache', 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${data.length}`, 'content-length': end - start + 1 }).end(data.subarray(start, end + 1));
       return;
     }
-    res.writeHead(200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': data.length }).end(data);
+    res.writeHead(200, { 'content-type': type, 'cache-control': 'no-cache', 'accept-ranges': 'bytes', 'content-length': data.length }).end(data);
   });
 }).listen(PORT, '127.0.0.1', () => console.log(`Magical Library on http://localhost:${PORT}`));
 

@@ -394,7 +394,7 @@ soundHint.addEventListener('click', (e) => {
 function unlockAudio() { try { ac ||= new AudioContext(); ac.resume(); if (splashDone) setMusic(musicOn()); } catch {} }
 // ---------- background music: "Castle Chime Dreams" by turning_pages (Pixabay, free to use), looping ----------
 const musicOn = () => localStorage.getItem('ml-music') !== '0';
-const music = new Audio('music/castle-chime-dreams.mp3'); music.loop = true; music.volume = 0.35;
+const music = new Audio('music/castle-chime-dreams.mp3?v=3'); music.loop = true; music.volume = 0.5; window.mlMusic = music; // exposed for debugging
 function setMusic(on) { if (on) music.play().catch(() => {}); else music.pause(); }
 const musicBtn = document.getElementById('music');
 const showMusic = () => { musicBtn.innerHTML = '<span>♫</span> Music'; musicBtn.classList.toggle('off', !musicOn()); musicBtn.title = musicOn() ? 'Music on. Click to turn off' : 'Music off. Click to turn on'; };
