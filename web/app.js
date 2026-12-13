@@ -14,7 +14,7 @@ const fx = createFX(renderer);
 renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#1a1220');
-scene.fog = new THREE.Fog('#1a1220', 40, 80);
+scene.fog = new THREE.Fog('#1a1220', 75, 160); // only the far forest fades, never the library
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 camera.position.set(26, 26, 26);
@@ -519,7 +519,7 @@ function updateCamera(dt) {
   const z = a ? 2.2 : userZoom; if (Math.abs(camera.zoom - z) > 0.001) { camera.zoom += (z - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
 }
 // drag to look around, scroll / pinch to zoom, Esc to reset
-const START_ZOOM = 1.45; let userZoom = START_ZOOM, drag = null, dragged = false;
+const START_ZOOM = new URLSearchParams(location.search).get("zoom") ? +new URLSearchParams(location.search).get("zoom") : 1.45; let userZoom = START_ZOOM, drag = null, dragged = false;
 camHome.set(1, 0, 2); camLook.copy(camHome);
 const HOME = camHome.clone(), right = new THREE.Vector3(), up = new THREE.Vector3();
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; dragged = false; canvas.setPointerCapture(e.pointerId); });
