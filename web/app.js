@@ -18,10 +18,10 @@ scene.fog = new THREE.Fog('#1a1220', 40, 80);
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 camera.position.set(26, 26, 26);
-camera.lookAt(4, 0, -2);
+camera.lookAt(2, 0, 3);
 
 function resize() {
-  const w = innerWidth, h = innerHeight, view = 15;
+  const w = innerWidth, h = innerHeight, view = 17;
   renderer.setSize(Math.ceil(w / PIXEL), Math.ceil(h / PIXEL), false);
   fx.resize(Math.ceil(w / PIXEL), Math.ceil(h / PIXEL));
   const a = w / h;
@@ -52,7 +52,7 @@ Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 })
 scene.add(sun);
 
 // ---------- library hall (x -12..12, z -10..8) ----------
-const FLOOR = { x0: -12, x1: 12, z0: -10, z1: 8 };
+const FLOOR = { x0: -12, x1: 12, z0: -10, z1: 14 };
 for (let x = FLOOR.x0; x < FLOOR.x1; x += 2)
   for (let z = FLOOR.z0; z < FLOOR.z1; z += 2)
     box(2, 0.3, 2, ((x + z) / 2) % 2 ? '#8a6a55' : '#9c7b62', x + 1, -0.15, z + 1).castShadow = false;
@@ -112,24 +112,35 @@ for (const [x, z] of [[-7, 1], [-7, 5], [7, 1], [7, 5]]) shelf(x, z, 0, 3.4);
 
 // reading tables with candles + open books
 const candles = [];
+const DESK_SEATS = []; // {x, z, face}: stools around each desk where familiars sit and read
 function table(x, z) {
-  box(3, 0.3, 1.6, '#5a3a24', x, 1.4, z);
-  for (const dx of [-1.2, 1.2]) for (const dz of [-0.6, 0.6]) box(0.25, 1.3, 0.25, '#3e2718', x + dx, 0.65, z + dz);
+  box(4.6, 0.3, 2.4, '#5a3a24', x, 1.4, z); box(4.8, 0.1, 2.6, '#c9973c', x, 1.26, z);
+  for (const dx of [-2, 2]) for (const dz of [-1, 1]) box(0.3, 1.3, 0.3, '#3e2718', x + dx, 0.65, z + dz);
+  for (const dx of [-1.1, 1.1]) for (const dz of [-1, 1]) {
+    box(0.9, 0.7, 0.9, '#4a2e1e', x + dx, 0.35, z + dz * 2.1); box(0.9, 0.12, 0.9, '#6e1a2b', x + dx, 0.76, z + dz * 2.1);
+    DESK_SEATS.push({ x: x + dx, z: z + dz * 1.95, face: dz > 0 ? Math.PI : 0 });
+    box(0.8, 0.06, 0.55, '#f1e4c4', x + dx, 1.58, z + dz * 0.6); // an open book at every place
+  }
   box(0.9, 0.08, 0.6, '#f1e4c4', x - 0.5, 1.6, z);
-  box(0.12, 0.5, 0.12, '#f6eedc', x + 0.9, 1.8, z);
+  box(0.16, 0.5, 0.16, '#ffe27a', x + 0.9, 1.8, z).material = new THREE.MeshBasicMaterial({ color: '#ffe27a' }); box(0.04, 0.1, 0.04, '#2a1a10', x + 0.9, 2.08, z);
   const f = mesh(new THREE.ConeGeometry(0.1, 0.25, 5), '#ffcf5a', x + 0.9, 2.15, z, scene, '#ffb030');
   candles.push(f);
   const l = new THREE.PointLight('#ffb347', 6, 7, 1.6); l.position.set(x + 0.9, 2.6, z); scene.add(l);
 }
-table(-3, -4); table(3, -4); table(0, 3.5);
+table(-3.5, -4); table(3.5, -4); table(0, 3.5); table(-4, 10.5); table(4, 10.5);
 
 // ---------- secret garden out back (x 13..26) ----------
 const garden = new THREE.Group(); scene.add(garden);
-box(14, 0.4, 20, '#4f8a3c', 19.5, -0.2, -1, garden).castShadow = false;
-for (let i = 0; i < 40; i++) box(0.5, rnd(0.2, 0.5), 0.5, pick(['#5f9e48', '#477a35', '#6cae52']), rnd(13, 26), 0.1, rnd(-10, 8), garden);
+box(21, 0.4, 28, '#4f8a3c', 23, -0.2, 0, garden).castShadow = false;
+for (let i = 0; i < 70; i++) box(0.5, rnd(0.2, 0.5), 0.5, pick(['#5f9e48', '#477a35', '#6cae52']), rnd(13, 33), 0.1, rnd(-14, 14), garden);
+for (let x = 13.4; x < 15.6; x += 0.9) box(0.8, 0.12, 1.2, '#b8a98c', x, 0.06, -1 + Math.sin(x) * 0.2, garden); // stepping stones to the pond
+for (const [x, z] of [[14.5, -4], [14.5, 2.5], [26, -7], [26, 5]]) { // stone lanterns
+  box(0.6, 1.2, 0.6, '#9c9080', x, 0.6, z, garden); box(0.8, 0.5, 0.8, '#fff0b0', x, 1.45, z, garden).material = mat('#fff0b0', '#ffcf5a'); box(1, 0.25, 1, '#8b8070', x, 1.8, z, garden);
+}
+box(2.4, 0.25, 0.8, '#7a5236', 20, 0.75, 5.4, garden); for (const dx of [-1, 1]) box(0.25, 0.75, 0.6, '#5a3a24', 20 + dx, 0.37, 5.4, garden); // bench by the pond
 // archway from the library into the garden
 box(1, 7, 1, WALL, 12.5, 3.5, -3); box(1, 7, 1, WALL, 12.5, 3.5, 1); box(1.2, 1, 5, WALL, 12.5, 7.3, -1);
-box(1, 4, 5, WALL, 12.5, 2, -7.5); box(1, 4, 6, WALL, 12.5, 2, 5);
+box(1, 4, 5, WALL, 12.5, 2, -7.5); box(1, 4, 12, WALL, 12.5, 2, 8);
 // pond with koi
 mesh(new THREE.CylinderGeometry(4.2, 4.4, 0.5, 12), '#8b8070', 20, 0, -1, garden);
 const water = mesh(new THREE.CylinderGeometry(3.8, 3.8, 0.52, 12), '#3f8fb0', 20, 0.02, -1, garden, '#0b2a40');
@@ -149,10 +160,10 @@ function tree(x, z, s = 1) {
   for (const [dx, dy, dz, r] of [[0, 3, 0, 1.6], [0.8, 2.5, 0.4, 1.1], [-0.7, 2.6, -0.3, 1.2], [0, 4, 0, 1.1]])
     mesh(new THREE.IcosahedronGeometry(r * s, 0), pick(['#3f7d3a', '#4d9443', '#356b31']), x + dx * s, dy * s, z + dz * s, garden);
 }
-tree(24, -8, 1.2); tree(25, 5, 1); tree(15, -9, 0.9); tree(16, 7, 1.1);
+tree(24, -8, 1.2); tree(27, 6, 1); tree(15, -9, 0.9); tree(16, 8, 1.1); tree(31, -12, 1.3); tree(31, 11, 1.2); tree(30, -2, 1); tree(20, 12, 0.9); tree(22, -13, 1);
 const FLOWERS = ['#d65a9e', '#8a6bd1', '#f2f2f2', '#e0b04a', '#e85d5d'];
-for (let i = 0; i < 60; i++) {
-  const x = rnd(13.5, 26), z = rnd(-10, 8);
+for (let i = 0; i < 110; i++) {
+  const x = rnd(13.5, 33), z = rnd(-14, 14);
   if (Math.hypot(x - 20, z + 1) < 5) continue;
   box(0.25, 0.25, 0.25, pick(FLOWERS), x, 0.25, z, garden);
 }
@@ -175,11 +186,33 @@ for (const [i, look] of [[0, LOOKS[2]], [1, LOOKS[3]]]) {
 
 // ---------- agents ----------
 const WAYPOINTS = [[-5, -7], [5, -7], [0, -7], [-5, -1], [5, -1], [-2, 1], [2, 1], [-4, 6], [4, 6], [0, -2], [10, -3], [10, 3], [-10, -8], [10, -8]];
-const SEATS = { done: [[-3, -2.8], [3, -2.8], [0, 4.7], [-1, 4.7]], idle: [[9.5, 7], [10.5, 5], [8, 7]] };
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const ROUTES = { // how to walk into (and back out of) each zone
+  balcony: [V3(-2.4, 0, 7.15), V3(-9.4, 5.4, 7.15), V3(-10.4, 5.4, 6.2)],
+  garden: [V3(11, 0, -1), V3(14.5, 0, -1)],
+};
+function go(a, zone, dest, sit = null) { // queue a path from wherever the familiar is to dest
+  const path = [];
+  if (a.zone && a.zone !== zone && ROUTES[a.zone]) path.push(...[...ROUTES[a.zone]].reverse().map((p) => p.clone()));
+  if (zone !== a.zone && ROUTES[zone]) path.push(...ROUTES[zone].map((p) => p.clone()));
+  a.path = path; a.target.copy(dest); a.zone = zone; a.sit = sit;
+}
+function trip(a) { // a working familiar picks somewhere new to walk
+  const r = Math.random();
+  if (r < 0.25) go(a, 'balcony', V3(-10.4, 5.4, rnd(-8, 4)));
+  else if (r < 0.45) { const t = rnd(0, Math.PI * 2); go(a, 'garden', V3(20 + Math.cos(t) * 5.6, 0, -1 + Math.sin(t) * 5.6)); }
+  else go(a, 'floor', V3(...xz(pick(WAYPOINTS))));
+}
+const seatFor = (i) => DESK_SEATS[i % DESK_SEATS.length];
 const actors = new Map(); // id -> {w, look, target, idx}
 let lookIdx = 0;
 const mainIdx = () => Math.min(LOOKS.length - 1, Math.max(0, +localStorage.getItem('ml-main') || 0));
 const lookOrder = () => [LOOKS[mainIdx()], ...LOOKS.filter((_, i) => i !== mainIdx())];
+const npcs = lookOrder().slice(-3).map((look, k) => {
+  const w = makeWizard(look, scene), s = DESK_SEATS[DESK_SEATS.length - 1 - k * 3];
+  const a = { w, look, target: V3(s.x, 0, s.z), path: [], zone: 'floor', sit: k < 2 ? s : null, status: k < 2 ? 'idle' : 'stroll' };
+  w.g.position.copy(a.target); return a;
+});
 function syncActors(agents) {
   for (const [id, a] of actors) if (!agents.find((x) => x.id === id)) { scene.remove(a.w.g); actors.delete(id); a.tag.remove(); }
   agents.forEach((ag, i) => {
@@ -189,14 +222,14 @@ function syncActors(agents) {
       const w = makeWizard(look, scene);
       const [x, z] = pick(WAYPOINTS); w.g.position.set(x, 0, z);
       const tag = document.createElement('div'); tag.className = 'tag'; document.getElementById('labels').append(tag);
-      a = { w, look, tag, target: new THREE.Vector3(x, 0, z), seat: i };
+      a = { w, look, tag, target: new THREE.Vector3(x, 0, z), seat: i, path: [], zone: 'floor' };
       actors.set(ag.id, a);
     }
     if (a.status !== ag.status) {
       a.status = ag.status;
-      if (ag.status === 'working') a.target.set(...xz(pick(WAYPOINTS)));
-      else if (ag.status === 'waiting') a.target.set(...xz([rnd(-2, 2), rnd(-4, 2)]));
-      else a.target.set(...xz((SEATS[ag.status] || SEATS.idle)[i % 3]));
+      if (ag.status === 'working') trip(a);
+      else if (ag.status === 'waiting') go(a, 'floor', V3(rnd(-2, 2), 0, rnd(-1, 1)));
+      else { const s = seatFor(i); go(a, 'floor', V3(s.x, 0, s.z), s); }
     }
     a.data = ag;
     a.tag.className = 'tag ' + ag.status;
@@ -413,7 +446,7 @@ const atmos = addAtmosphere({ scene, sun, hemi, candles });
 const archUpdate = addArchitecture(scene);
 
 // ---------- click a character (3D or lineup) to zoom in and bring its terminal window to the front ----------
-const camLook = new THREE.Vector3(4, 0, -2), camHome = camLook.clone(), camOff = new THREE.Vector3(22, 26, 28);
+const camLook = new THREE.Vector3(2, 0, 3), camHome = camLook.clone(), camOff = new THREE.Vector3(22, 26, 28);
 let focusId = null;
 function focusAgent(id) {
   for (const a of actors.values()) a.w.focused = false;
@@ -442,16 +475,20 @@ const clock = new THREE.Clock();
 const v = new THREE.Vector3();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  for (const a of actors.values()) {
-    const g = a.w.g, d = v.copy(a.target).sub(g.position); d.y = 0;
-    const dist = d.length(), moving = dist > 0.1;
-    if (moving) {
-      g.position.addScaledVector(d.normalize(), Math.min(dist, dt * 2.2));
-      g.rotation.y = Math.atan2(d.x, d.z);
-    } else if (a.status === 'working') a.target.set(...xz(pick(WAYPOINTS)));
-    a.w.body.position.y = moving ? Math.abs(Math.sin(t * 10)) * 0.12 : a.status === 'waiting' ? 0.4 + Math.sin(t * 4) * 0.25 : 0;
+  for (const a of [...actors.values(), ...npcs]) {
+    const g = a.w.g, goal = a.path[0] || a.target, d = v.copy(goal).sub(g.position);
+    const dist = d.length(); let moving = dist > 0.1;
+    if (!moving && a.path.length) { a.path.shift(); moving = true; }
+    if (moving && dist > 0.01) {
+      g.position.addScaledVector(d.normalize(), Math.min(dist, dt * 2.4));
+      if (Math.hypot(d.x, d.z) > 0.2) g.rotation.y = Math.atan2(d.x, d.z);
+    } else if (a.status === 'working' || a.status === 'stroll') trip(a);
+    const sitting = !moving && a.sit && a.status !== 'waiting';
+    a.w.body.position.y = moving ? Math.abs(Math.sin(t * 10)) * 0.12 : a.status === 'waiting' ? 0.4 + Math.sin(t * 4) * 0.25 : sitting ? -0.3 : 0;
     if (a.status === 'waiting') g.rotation.y = Math.PI / 4;
-    animateWizard(a.w, t, dt, moving, a.status, scene);
+    else if (sitting) g.rotation.y = a.sit.face;
+    animateWizard(a.w, t, dt, moving, a.status === 'stroll' ? 'idle' : a.status, scene);
+    if (!a.tag) continue;
     // label above head
     v.copy(g.position); v.y += 4.6; v.project(camera);
     a.tag.style.left = ((v.x + 1) / 2) * innerWidth + 'px';

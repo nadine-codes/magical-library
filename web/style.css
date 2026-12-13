@@ -223,3 +223,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 .book .spine-title { inset: 36px 0 14px; }
 #books { padding-top: 8px; }
 .shelf-tip { top: 44px; right: 14px; font-size: 9px; padding: 3px 7px; }
+/* gold studs instead of red gems; familiars panel never scrolls or shifts */
+.panel::before { --gem: radial-gradient(circle, #fff3c0 0 1.5px, #e0b04a 1.5px 3.5px, #7a5a10 3.5px 4.5px, transparent 5px); }
+#party { overflow: visible; max-height: none; }
+.ledge { overflow: hidden; }

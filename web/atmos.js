@@ -45,13 +45,15 @@ export function addAtmosphere({ scene, sun, hemi, candles, wallZ = -10 }) {
   for (const c of candles) glow(c.position.clone().add(new THREE.Vector3(0, 0.1, 0)), '#ffb347', 1.6);
 
   // floating candles under the vault
-  const wax = new THREE.MeshLambertMaterial({ color: '#f4c95a', emissive: '#a8741a', flatShading: true }); // golden candles
+  const wax = new THREE.MeshBasicMaterial({ color: '#ffe27a' }); // bright yellow candles (unlit, so they never shade to brown)
+  const wick = new THREE.MeshBasicMaterial({ color: '#2a1a10' });
   const flame = new THREE.MeshBasicMaterial({ color: '#fff3b0' });
   for (let i = 0; i < 18; i++) {
     const g = new THREE.Group();
     const h = 0.5 + Math.random() * 0.4;
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, h, 6), wax); body.position.y = h / 2; g.add(body);
-    const f = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 5), flame); f.position.y = h + 0.12; g.add(f);
+    const wk = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.04), wick); wk.position.y = h + 0.05; g.add(wk);
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 5), flame); f.position.y = h + 0.2; g.add(f);
     g.position.set(-10 + Math.random() * 20, 8.5 + Math.random() * 2.5, -8 + Math.random() * 14);
     scene.add(g);
     const gl = glow(g.position.clone().setY(g.position.y + h + 0.15), '#ffc061', 1.3);
