@@ -554,10 +554,17 @@ function focusAgent(id) {
   a.w.focused = true;
   fetch('api/focus', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {});
 }
+const snapR = new THREE.Vector3(), snapU = new THREE.Vector3(), snapF = new THREE.Vector3(), snapP = new THREE.Vector3();
 function updateCamera(dt) {
   const a = focusId && actors.get(focusId);
   camLook.lerp(a ? a.w.g.position : camHome, Math.min(1, dt * 4));
-  camera.position.copy(camLook).add(camOff); camera.lookAt(camLook);
+  // snap the camera to whole low-res pixels so edges don't crawl while it follows someone
+  camera.updateMatrixWorld();
+  const px = (2 * 17 / camera.zoom) / Math.ceil(innerHeight / PIXEL); // world units per pixel
+  snapR.setFromMatrixColumn(camera.matrixWorld, 0); snapU.setFromMatrixColumn(camera.matrixWorld, 1); snapF.setFromMatrixColumn(camera.matrixWorld, 2);
+  const cr = Math.round(camLook.dot(snapR) / px) * px, cu = Math.round(camLook.dot(snapU) / px) * px, cf = camLook.dot(snapF);
+  snapP.set(0, 0, 0).addScaledVector(snapR, cr).addScaledVector(snapU, cu).addScaledVector(snapF, cf);
+  camera.position.copy(snapP).add(camOff); camera.lookAt(snapP);
   const z = a ? 2.2 : userZoom; if (Math.abs(camera.zoom - z) > 0.001) { camera.zoom += (z - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
 }
 // drag to look around, scroll / pinch to zoom, Esc to reset
