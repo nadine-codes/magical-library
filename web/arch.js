@@ -23,15 +23,15 @@ export function addArchitecture(scene) {
   const g = new THREE.Group(); scene.add(g);
   // taller back + left walls (upper storey)
   box(g, 24, 6, 1, STONE_D, 0, 15, -10.5);
-  box(g, 1, 6, 18, STONE_D, -12.5, 15, -1);
+  box(g, 1, 6, 24, STONE_D, -12.5, 15, 2);
   for (const x of [-9, -3, 3, 9]) box(g, 1.2, 6, 1.2, STONE, x, 15, -9.7);
   for (const [a, b] of [[-12, -9], [-9, -3], [-3, 3], [3, 9], [9, 12]]) gothicArch(g, a, b, 12, -9.6, RIB, 0.25);
   // ribs on the left wall
   g.add(Object.assign(new THREE.Group(), {}));
   const side = new THREE.Group(); side.rotation.y = Math.PI / 2; side.position.set(-12, 0, -1); g.add(side);
-  for (const [a, b] of [[-9, -3], [-3, 3], [3, 9]]) gothicArch(side, a, b, 12, 0, RIB, 0.22);
+  for (const [a, b] of [[-15, -9], [-9, -3], [-3, 3], [3, 9]]) gothicArch(side, a, b, 12, 0, RIB, 0.22);
   // cornice
-  box(g, 24.4, 0.5, 1.4, RIB, 0, 18.2, -10.2); box(g, 1.4, 0.5, 18.4, RIB, -12.2, 18.2, -1);
+  box(g, 24.4, 0.5, 1.4, RIB, 0, 18.2, -10.2); box(g, 1.4, 0.5, 24.4, RIB, -12.2, 18.2, 2);
 
   // balcony along the left wall
   box(g, 3, 0.4, 17.3, WOOD_L, -10.5, 5.2, -0.85);
@@ -65,16 +65,27 @@ export function addArchitecture(scene) {
     c.userData.hand = hand;
   }
 
-  // gold chandelier
-  const ch = new THREE.Group(); ch.position.set(0, 13, -2.5); g.add(ch);
-  ch.add(new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.12, 4, 12), mat('#c9973c'))).rotation.x = Math.PI / 2;
-  ch.add(new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.1, 4, 10), mat('#c9973c'))).rotation.x = Math.PI / 2;
-  for (let y = 0.4; y < 5; y += 0.45) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 4, 8), mat('#c9973c')); l.position.y = y; l.rotation.y = (y * 2.2) % Math.PI; ch.add(l); } // gold chain
+  // gold chandelier: two tiers of candles on curved arms, crystal drops, hung from a gold chain
+  const ch = new THREE.Group(); ch.position.set(0, 12.6, -2.5); g.add(ch);
+  const GOLD = mat('#d8a840', '#5a3a08'), lit = (c) => new THREE.MeshBasicMaterial({ color: c });
+  const ring = (r, y, t) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 6, 24), GOLD); m.rotation.x = Math.PI / 2; m.position.y = y; ch.add(m); };
+  ring(2.1, 0, 0.11); ring(1.15, 0.9, 0.09);
+  const hub = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), GOLD); hub.position.y = 0.35; ch.add(hub);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.6, 8), GOLD); stem.position.y = 1.1; ch.add(stem);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 8), GOLD); tip.position.y = -0.3; tip.rotation.x = Math.PI; ch.add(tip); // finial below
+  for (let y = 2.1; y < 6; y += 0.42) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 4, 8), GOLD); l.position.y = y; l.rotation.y = (Math.round(y / 0.42) % 2) * Math.PI / 2; ch.add(l); } // chain
+  const candle = (x, y, z) => {
+    box(ch, 0.26, 0.08, 0.26, '#b8862c', x, y, z); // drip cup
+    box(ch, 0.16, 0.42, 0.16, '#ffe27a', x, y + 0.25, z).material = lit('#ffe27a');
+    box(ch, 0.04, 0.08, 0.04, '#2a1a10', x, y + 0.5, z);
+    box(ch, 0.1, 0.18, 0.1, '#fff3b0', x, y + 0.62, z).material = lit('#fff3b0');
+  };
   for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2, x = Math.cos(a) * 1.9, z = Math.sin(a) * 1.9;
-    box(ch, 0.18, 0.45, 0.18, '#ffe27a', x, 0.32, z).material = new THREE.MeshBasicMaterial({ color: '#ffe27a' });
-    box(ch, 0.04, 0.08, 0.04, '#2a1a10', x, 0.58, z);
-    box(ch, 0.1, 0.2, 0.1, '#fff3b0', x, 0.72, z).material = new THREE.MeshBasicMaterial({ color: '#fff3b0' });
+    const a = (k / 8) * Math.PI * 2, c = Math.cos(a), s2 = Math.sin(a);
+    const arm = box(ch, 2.1, 0.08, 0.08, '#d8a840', c * 1.05, 0.2, s2 * 1.05); arm.rotation.y = -a; arm.material = GOLD; // arm from hub to ring
+    candle(c * 2.1, 0.08, s2 * 2.1);
+    const drop = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), lit('#e8f4ff')); drop.position.set(c * 2.1, -0.32, s2 * 2.1); ch.add(drop); // crystal
+    if (k % 2 === 0) candle(Math.cos(a + 0.4) * 1.15, 0.98, Math.sin(a + 0.4) * 1.15);
   }
   const light = new THREE.PointLight('#ffc070', 14, 16, 1.4); light.position.set(0, 12.5, -2.5); scene.add(light);
 
