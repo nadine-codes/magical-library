@@ -228,6 +228,7 @@ function render(st) {
   document.getElementById('spells').innerHTML = cast.map(([k, c]) => `<span class="spell" title="cast ${c.count}× in ${esc(c.repos.join(', '))}">✦ ${esc(k)}${c.count > 1 ? ' ×' + c.count : ''}</span>`).join('') + `<span class="cap known" title="${esc(st.skills.join(', '))}">${cast.length ? '' : 'no spells cast yet · '}${st.skills.length} known</span>`;
   const u = st.usage?.remaining;
   drawPotion(document.getElementById('potion'), u == null ? 0 : 1 - u);
+  checkUsageNotices(st.usage); usageSeen = true;
   if (!document.getElementById('usage-in')) document.getElementById('potion-text').textContent = u == null ? 'click to set' : st.usage.source === 'claude' ? [st.usage.week != null && Math.round((1 - st.usage.week) * 100) + '% week', st.usage.five != null && Math.round((1 - st.usage.five) * 100) + '% session'].filter(Boolean).join(' · ') : Math.round((1 - u) * 100) + '% used';
   renderLineup(document.getElementById('cards'), st.agents, (id) => actors.get(id).look, focusAgent, lookOrder());
   // alert when an agent newly needs you
@@ -328,10 +329,35 @@ function drawPotion(cv, used) {
   if (used > 0.05) { const t = Date.now() / 400; c.fillStyle = '#ffffffcc'; c.fillRect(9 + Math.round(Math.sin(t) * 2), Math.max(level + 1, 25 - Math.floor(t % 6)), 1, 1); c.fillRect(13, Math.max(level + 1, 24 - Math.floor((t + 3) % 5)), 1, 1); }
 }
 setInterval(() => lastState && drawPotion(document.getElementById('potion'), lastState.usage?.remaining == null ? 0 : 1 - lastState.usage.remaining), 400);
+// usage threshold notices (like Claude's own "you've used 85%" warnings), popping out of the potion
+const LIMIT_STEPS = [50, 75, 85, 90, 95, 100];
+let usageSeen = location.search.includes("noticetest");
+function checkUsageNotices(u) {
+  if (!u || u.source !== 'claude') return;
+  for (const [kind, left, resets] of [['session', u.five, u.fiveResets], ['weekly', u.week, u.weekResets]]) {
+    if (left == null) continue;
+    const used = Math.round((1 - left) * 100), step = LIMIT_STEPS.filter((s) => used >= s).pop();
+    if (!step) continue;
+    const key = 'ml-notice-' + kind + '-' + (resets || 'x');
+    if (+localStorage.getItem(key) >= step) continue;
+    localStorage.setItem(key, step);
+    if (!usageSeen) continue; // first load: remember silently, only pop on new crossings
+    showUsageNotice(kind, used, resets);
+  }
+}
+function showUsageNotice(kind, used, resets) {
+  const when = resets ? new Date(resets * 1000).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : null;
+  const n = document.createElement('div'); n.className = 'usage-notice' + (used >= 90 ? ' hot' : '');
+  n.innerHTML = '<b>⚗ ' + used + '% of your ' + kind + ' limit used</b>' + (when ? '<span>refills ' + when + '</span>' : '') + '<button title="dismiss">×</button>';
+  n.querySelector('button').onclick = () => n.remove();
+  document.getElementById('shelf').append(n);
+  if (!muted()) chime(523, 392);
+  setTimeout(() => n.classList.add('fade'), 12000); setTimeout(() => n.remove(), 13000);
+}
 // ---------- data: live server, or demo mode ----------
 function demo() {
   const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode — fake agents'; document.body.append(note);
-  const st = { agents: [], repos: [], skills: ['commit-helper', 'test-runner', 'deploy', 'code-review'], cast: { 'code-review': { count: 3, last: 2, repos: ['web-shop'] }, 'test-runner': { count: 1, last: 1, repos: ['api-server'] } }, usage: { remaining: 0.38 } };
+  const st = { agents: [], repos: [], skills: ['commit-helper', 'test-runner', 'deploy', 'code-review'], cast: { 'code-review': { count: 3, last: 2, repos: ['web-shop'] }, 'test-runner': { count: 1, last: 1, repos: ['api-server'] } }, usage: { remaining: 0.15, week: 0.15, five: 0.9, weekResets: Math.floor(Date.now() / 1000) + 400000, source: 'claude' } };
   const repos = [['magical-library', 'main'], ['web-shop', 'feature/login'], ['notes-app', 'main'], ['api-server', 'fix/timeouts']];
   repos.forEach(([repo, branch], i) => st.agents.push({ id: 'd' + i, repo, branch, app: 'iTerm', term: 'ttys00' + (i + 1), status: 'working', message: '' }));
   const msgs = ['Want to commit and push?', 'Claude needs your permission to use Bash', 'Should I run the tests?'];
