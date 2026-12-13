@@ -242,3 +242,11 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 #mute.off, #music.off { color: #a8957a; border-color: #6b5a3a; box-shadow: none; opacity: .75; text-decoration: none; }
 #mute.off span::after, #music.off span::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; background: #e85d5d; transform: rotate(-35deg); }
 #mute:hover, #music:hover { filter: brightness(1.2); }
+/* familiars header: title left, three equal buttons in a tidy row on the right */
+#party h2 { display: flex; align-items: center; gap: 8px; }
+#lore-btn, #music, #mute { float: none; margin: 0; box-sizing: border-box; height: 24px; min-width: 84px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: 11px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 1px; text-transform: none; line-height: 1;
+  color: #f2cf6b; background: linear-gradient(#5a3a24, #3a2418); border: 2px solid #c9973c; box-shadow: 0 0 6px #ffcf5a44; }
+#lore-btn { order: 1; margin-left: auto; } #music { order: 2; } #mute { order: 3; }
+#lore-btn span, #music span, #mute span { width: 14px; text-align: center; }
