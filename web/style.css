@@ -188,3 +188,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 .book .ribbon { top: -14px; width: 4px; z-index: 1; }
 .book { margin-top: 10px; }
 .book .spine-title { inset: 14px 0 14px; } #books { min-height: 124px; }
+.sound-card .keys { font-size: 10px; color: #7a5a3a; margin: -4px 0 6px; }

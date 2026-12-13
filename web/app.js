@@ -248,7 +248,7 @@ showMute();
 // Browsers block sound until the page has been clicked once since loading: keep one AudioContext, unlock it on first click.
 let ac = null;
 const soundHint = document.createElement('div'); soundHint.id = 'sound-hint';
-soundHint.innerHTML = '<div class="sound-card"><h2>✦ Welcome to the Magical Library ✦</h2><p>The candles are lit and your wizards are gathering. Each one tends a spellbook of code. When a wizard finishes a spell or needs your word, a little chime will ring.</p><h3>Choose your character</h3><div class="pick"></div><div class="pick-name"></div><button id="sound-on">✨ Let the chimes ring</button><button id="sound-off" class="link">wander in silence</button></div>';
+soundHint.innerHTML = '<div class="sound-card"><h2>✦ Welcome to the Magical Library ✦</h2><p>The candles are lit and your wizards are gathering. Each one tends a spellbook of code. When a wizard finishes a spell or needs your word, a little chime will ring.</p><h3>Choose your character</h3><p class="keys">← → to choose · Enter to begin</p><div class="pick"></div><div class="pick-name"></div><button id="sound-on">✨ Let the chimes ring</button><button id="sound-off" class="link">wander in silence</button></div>';
 document.body.append(soundHint);
 let splashDone = location.search.includes('nosplash');
 function drawPicker() {
@@ -265,7 +265,16 @@ function recastActors() { // re-assign looks so the chosen character comes first
   for (const a of actors.values()) { scene.remove(a.w.g); a.tag.remove(); }
   actors.clear(); lookIdx = 0; if (lastState) render(lastState);
 }
+if (!splashDone) localStorage.setItem('ml-main', 0); // the welcome scroll always starts on Wren
 drawPicker();
+addEventListener('keydown', (e) => { // scroll keys: arrows pick a character, Enter = "Let the chimes ring"
+  if (soundHint.hidden) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    const n = (mainIdx() + (e.key === 'ArrowRight' ? 1 : LOOKS.length - 1)) % LOOKS.length;
+    localStorage.setItem('ml-main', n); drawPicker(); recastActors();
+  } else if (e.key === 'Enter') { e.preventDefault(); document.getElementById('sound-on').click(); }
+});
 soundHint.addEventListener('click', (e) => {
   if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); showMute(); splashDone = true; }
   if (e.target.id === 'sound-on') { localStorage.setItem('ml-muted', '0'); showMute(); unlockAudio(); splashDone = true; }
