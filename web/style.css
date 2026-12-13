@@ -82,3 +82,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 /* not open: full colour, 75% opacity */
 .hero.free canvas { filter: none; opacity: .75; }
 #sound-hint { position: fixed; right: 12px; top: 12px; font-size: 11px; padding: 4px 8px; background: #3f0d18dd; border: 2px solid var(--gold-d); cursor: pointer; }
+/* first-visit sound prompt, centred */
+#sound-hint { inset: 0; top: 0; right: 0; display: grid; place-items: center; background: #0b0710aa; border: 0; padding: 0; font-size: 13px; z-index: 10; }
+#sound-hint[hidden] { display: none; }
+.sound-card { text-align: center; padding: 22px 28px; background: linear-gradient(#2a1a16, #1d1210); border: 4px solid var(--gold-d); box-shadow: 0 0 0 4px var(--maroon-d), 6px 6px 0 4px #0008; }
+.sound-card h2 { margin: 0 0 8px; color: var(--gold); font-size: 16px; letter-spacing: 2px; text-shadow: 2px 2px 0 var(--maroon-d); }
+.sound-card p { margin: 0 0 14px; color: #d8c3a0; }
+#sound-on { font: inherit; font-size: 15px; padding: 8px 18px; background: var(--maroon); color: var(--ink); border: 3px solid var(--gold); cursor: pointer; box-shadow: 3px 3px 0 #0008; }
+#sound-on:hover { background: #8a2338; }
+.sound-card .link { display: block; margin: 10px auto 0; background: none; border: 0; color: #a99a80; font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; }

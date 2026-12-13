@@ -245,13 +245,15 @@ muteBtn.onclick = () => { localStorage.setItem("ml-muted", muted() ? "0" : "1");
 showMute();
 // Browsers block sound until the page has been clicked once since loading: keep one AudioContext, unlock it on first click.
 let ac = null;
-const soundHint = document.createElement('div'); soundHint.id = 'sound-hint'; soundHint.textContent = '🔇 click anywhere to enable sound'; document.body.append(soundHint);
+const soundHint = document.createElement('div'); soundHint.id = 'sound-hint'; soundHint.innerHTML = '<div class="sound-card"><h2>✦ Magical Library ✦</h2><p>Hear a chime when an agent finishes or needs you.</p><button id="sound-on">🔔 Enable sound</button><button id="sound-off" class="link">stay silent</button></div>';
+soundHint.addEventListener('click', (e) => { if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); showMute(); soundHint.hidden = true; } }); document.body.append(soundHint);
 function unlockAudio() {
   try { ac ||= new AudioContext(); ac.resume(); } catch {}
-  soundHint.hidden = ac?.state === 'running' || muted();
+  soundHint.hidden = (ac?.state === 'running' && !location.search.includes('soundprompt')) || muted();
 }
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlockAudio);
-unlockAudio(); setInterval(() => { soundHint.hidden = ac?.state === 'running' || muted(); }, 1000);
+unlockAudio(); setInterval(unlockCheck, 1000);
+function unlockCheck() { soundHint.hidden = (ac?.state === 'running' && !location.search.includes('soundprompt')) || muted(); }
 function chime(f1 = 880, f2 = 1320) {
   try {
     ac ||= new AudioContext(); if (ac.state !== 'running') ac.resume();
