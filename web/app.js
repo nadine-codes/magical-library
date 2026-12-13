@@ -241,10 +241,11 @@ for (const [x, z] of [[-11, 15], [11, 15], [-11, 26], [11, 26], [-4.5, 15], [4.5
     let layer = 0; const P = (w, h, c, x, y) => box(0.06, h, w, c, fx + 0.02 + 0.03 * layer++, y + 0.3, cz + 3 - x, C).castShadow = false; // each piece a hair in front of the last
     P(2.6, 2.6, '#2f5d50', 0, 2.1); P(2.3, 2.3, '#3c6e5e', 0, 2.1); // painted green badge
     P(1.2, 0.9, '#f4ecd8', -0.1, 1.85); P(0.9, 0.2, '#f4ecd8', -0.1, 1.32); // cup + its rounded base
-    P(0.25, 0.5, '#f4ecd8', 0.62, 1.9); P(0.1, 0.25, '#3c6e5e', 0.62, 1.9); // handle
+    P(0.12, 0.46, '#f4ecd8', 0.78, 1.9); P(0.3, 0.12, '#f4ecd8', 0.65, 2.1); P(0.3, 0.12, '#f4ecd8', 0.65, 1.7); // C-shaped handle
     P(1.7, 0.14, '#e0b04a', -0.1, 1.16); // gold saucer
     P(0.5, 0.18, '#8fc46a', -0.1, 2.15); // matcha in the cup
-    for (const [x, y] of [[-0.4, 2.55], [-0.3, 2.75], [-0.4, 2.95], [0.1, 2.6], [0.2, 2.8], [0.1, 3.0]]) P(0.14, 0.18, '#f4ecd8', x, y); // two curls of steam
+    for (const [x, y] of [[-0.4, 2.55], [-0.3, 2.75], [-0.4, 2.95], [0.1, 2.6], [0.2, 2.8], [0.1, 3.0]]) { // two curls of white steam, painted flat on the badge
+      const m = box(0.06, 0.18, 0.14, '#ffffff', fx + 0.075, y + 0.3, cz + 3 - x, C); m.castShadow = false; m.material = new THREE.MeshBasicMaterial({ color: '#ffffff' }); }
     P(0.16, 0.16, '#f2cf6b', 0.55, 2.95); // a little magic sparkle
   }
   for (const [tx, tz, pc] of [[-18.3, 17, '#6e1a2b'], [-18.3, 23.2, '#2f5d50'], [-13.8, 20.2, '#2b3f73']]) {
