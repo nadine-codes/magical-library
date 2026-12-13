@@ -2,7 +2,9 @@
 
 **Live demo:** https://magicallibrary.vercel.app (fake familiars; install it to see your own)
 
-A live **dashboard for your AI coding agents** (Claude Code, Codex, ...): see every agent window you have open, which repo and branch it is in, and which one needs you. It is drawn as a cozy pixel-art wizard library you can leave open on a second monitor.
+When you run several Claude Code sessions at once, it's hard to keep track of them: which one is working, which one finished, which one is waiting on you. Magical Library puts all your open sessions in one place, but instead of another plain dashboard, it's a cozy 3D pixel-art wizard library you'd actually enjoy leaving open.
+
+Each session is a familiar: it walks to a desk and works while Claude works, casts spells when it uses skills, rests in the garden or café when it's done, and rings a chime when it needs your attention. Click a familiar to jump to its terminal. Each git repo is a book on the shelf, with ribbons for its branches, and a potion shows how much of your plan usage is left. It runs entirely on your own computer through Claude Code hooks, with nothing sent anywhere.
 
 ![Magical Library preview](docs/preview.gif)
 
