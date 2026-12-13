@@ -30,7 +30,16 @@ export function drawSprite(look, cv) {
     F(G, 15, 15, 2, 1);
     F('#ffffffaa', 11, 15, 1, 1); F('#ffffffaa', 18, 15, 1, 1);
   } else { P('#1b1414', 6, 8); P('#1b1414', 9, 8); }
-  P(shade(look.skin, 0.75), 7, 10, 2, 1);
+  const fem = ['long', 'bun', 'bob'].includes(hs) && look.beard === 'none';
+  // rounded chin for everyone (face is fine-pixels x10..21, y12..23)
+  for (const [x, y] of [[10, 23], [21, 23], [10, 22], [21, 22], [11, 23], [20, 23]]) { if (hs === 'long' || hs === 'bob') F(H, x, y); else c.clearRect(x, y, 1, 1); }
+  if (fem) {
+    F('#c25a66', 15, 20, 2, 1); // small pink lips
+    F('#f2a0a0', 11, 19, 2, 1); F('#f2a0a0', 19, 19, 2, 1); // rosy cheeks
+    if (!look.glasses) { F('#1b1414', 11, 15); F('#1b1414', 20, 15); } // lashes
+    if (look.hat !== 'hood' && hs !== 'bun') { F(H, 10, 14, 5, 1); F(H, 10, 15, 3, 1); F(H, 10, 16, 1, 1); } // side-swept bangs
+    F('#ffffff40', 13, 10, 4, 1); // hair shine
+  } else P(shade(look.skin, 0.75), 7, 10, 2, 1);
   if (look.beard === 'short') { P(H, 5, 10, 6, 2); P(look.skin, 7, 10, 2, 1); }
   if (look.beard === 'long') { P(H, 5, 10, 6, 3); P(H, 6, 13, 4, 2); P(H, 7, 15, 2, 1); }
   // robe

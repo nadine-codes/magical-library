@@ -44,7 +44,7 @@ export function makeWizard(look, parent) {
   const tip = new THREE.Object3D(); tip.position.set(0, 0.3, 0); wand.add(tip);
   // round head
   const hy = 1.62;
-  M(new THREE.IcosahedronGeometry(0.33, 1), look.skin, 0, hy, 0).scale.set(1, 0.95, 0.95);
+  M(new THREE.SphereGeometry(0.31, 12, 10), look.skin, 0, hy, 0).scale.set(0.95, 1, 0.92); // smaller, smoother head
   for (const x of [-0.12, 0.12]) M(new THREE.BoxGeometry(0.06, 0.09, 0.03), '#1b1414', x, hy + 0.02, 0.3);
   M(new THREE.SphereGeometry(0.05, 5, 4), darker(look.skin, 0.85), 0, hy - 0.07, 0.31);
   if (look.glasses) {
