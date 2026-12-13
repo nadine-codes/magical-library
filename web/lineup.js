@@ -6,9 +6,10 @@ const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) 
 
 // 16 x 24 pixel sprite drawn straight from the same look data as the 3D character
 export function drawSprite(look, cv) {
-  cv.width = 16; cv.height = 24;
-  const c = cv.getContext('2d'); c.clearRect(0, 0, 16, 24);
-  const P = (col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  cv.width = 32; cv.height = 48; // drawn on a 16x24 grid at 2x, so faces can have finer detail
+  const c = cv.getContext('2d'); c.clearRect(0, 0, 32, 48);
+  const P = (col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x * 2, y * 2, w * 2, h * 2); };
+  const F = (col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); }; // fine (half-size) pixels
   const H = look.hair, hs = look.hairStyle, R = look.robe;
   // hat
   if (look.hat === 'pointy') { P(R, 7, 0, 2, 1); P(R, 6, 1, 4, 1); P(R, 6, 2, 4, 1); P(R, 5, 3, 6, 1); P(look.trim, 4, 4, 8, 1); P(R, 2, 5, 12, 1); }
@@ -23,12 +24,12 @@ export function drawSprite(look, cv) {
   // face
   P(look.skin, 5, 6, 6, 6); if (hs === 'bald') P(shade(look.skin, 0.9), 5, 6, 6, 1);
   if (hs !== 'bald' && look.hat !== 'hood') P(H, 5, 6, 6, 1);
-  P('#1b1414', 6, 8); P('#1b1414', 9, 8);
-  if (look.glasses) { // gold wire frames around each eye + bridge, eyes stay visible inside
-    const G = '#d6a94a', lens = '#e9f3ff';
-    for (const x0 of [5, 8]) { P(G, x0, 7, 3, 1); P(G, x0, 9, 3, 1); P(G, x0, 8); P(G, x0 + 2, 8); }
-    P(lens, 6, 7); P(lens, 9, 7); P('#1b1414', 6, 8); P('#1b1414', 9, 8);
-  }
+  if (look.glasses) { // thin round frames with skin showing inside, small eyes, bridge
+    const G = '#2a1a14';
+    for (const x0 of [10, 17]) { F(G, x0 + 1, 14, 3, 1); F(G, x0 + 1, 18, 3, 1); F(G, x0, 15, 1, 3); F(G, x0 + 4, 15, 1, 3); F('#1b1414', x0 + 2, 15, 1, 2); }
+    F(G, 15, 15, 2, 1);
+    F('#ffffffaa', 11, 15, 1, 1); F('#ffffffaa', 18, 15, 1, 1);
+  } else { P('#1b1414', 6, 8); P('#1b1414', 9, 8); }
   P(shade(look.skin, 0.75), 7, 10, 2, 1);
   if (look.beard === 'short') { P(H, 5, 10, 6, 2); P(look.skin, 7, 10, 2, 1); }
   if (look.beard === 'long') { P(H, 5, 10, 6, 3); P(H, 6, 13, 4, 2); P(H, 7, 15, 2, 1); }
