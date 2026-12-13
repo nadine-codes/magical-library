@@ -14,6 +14,22 @@ const USAGE_FILE = path.join(os.homedir(), '.claude', 'magical-library-usage.jso
 let usage = { remaining: null };
 try { usage = JSON.parse(fs.readFileSync(USAGE_FILE, 'utf8')); } catch {}
 const clients = new Set();
+// library: every repo an agent has worked in (remembered), with its branches + tags read from git
+const LIB_FILE = path.join(os.homedir(), '.claude', 'magical-library-repos.json');
+let library = {}; try { library = JSON.parse(fs.readFileSync(LIB_FILE, 'utf8')); } catch {}
+const git = (cwd, args) => new Promise((res) => execFile('git', ['-C', cwd, ...args], { timeout: 3000 }, (e, out) => res(e ? '' : String(out))));
+const refreshing = new Set();
+async function refreshRepo(name) {
+  const r = library[name]; if (!r || refreshing.has(name)) return; refreshing.add(name);
+  try {
+    const heads = await git(r.cwd, ['for-each-ref', '--sort=-committerdate', '--count=12', '--format=%(refname:short)%09%(committerdate:unix)%09%(subject)', 'refs/heads']);
+    r.branches = heads.trim().split('\n').filter(Boolean).map((l) => { const [name, date, subject] = l.split('\t'); return { name, date: +date, subject: (subject || '').slice(0, 80) }; });
+    r.tags = (await git(r.cwd, ['tag', '--sort=-creatordate'])).trim().split('\n').filter(Boolean).slice(0, 8);
+    fs.writeFile(LIB_FILE, JSON.stringify(library), () => {});
+    broadcast();
+  } finally { refreshing.delete(name); }
+}
+for (const n of Object.keys(library)) refreshRepo(n);
 // spells = skills agents actually cast: name -> { count, last, repos[] }
 const CAST_FILE = path.join(os.homedir(), '.claude', 'magical-library-spells.json');
 let cast = {}; try { cast = JSON.parse(fs.readFileSync(CAST_FILE, 'utf8')); } catch {}
@@ -41,7 +57,9 @@ function skills() {
 function state() {
   const list = [...agents.values()].sort((a, b) => a.started - b.started);
   const repos = [...new Set(list.map((a) => a.repo))];
-  return { agents: list, repos, skills: skills(), cast, usage };
+  const lib = Object.entries(library).map(([name, r]) => ({ name, active: list.some((a) => a.repo === name), lastSeen: r.lastSeen, branches: r.branches || [], tags: r.tags || [] }))
+    .sort((a, b) => b.active - a.active || b.lastSeen - a.lastSeen);
+  return { agents: list, repos, library: lib, skills: skills(), cast, usage };
 }
 
 function broadcast() {
@@ -74,6 +92,11 @@ function handleEvent(ev, headers) {
   else if (name === 'UserPromptSubmit') a.message = '';
   else if (name === 'Stop') a.message = 'Finished, your turn';
   agents.set(id, a);
+  if (cwd && a.branch) { // a git repo: remember it on the shelf, refresh its branches when something happens
+    const known = library[a.repo];
+    library[a.repo] = { ...(known || {}), cwd, lastSeen: Date.now() };
+    if (!known || name === 'SessionStart' || name === 'Stop') refreshRepo(a.repo);
+  }
 }
 
 function readBody(req) {

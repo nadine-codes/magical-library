@@ -5,6 +5,7 @@ import { addAtmosphere } from './atmos.js';
 import { LOOKS, makeWizard, animateWizard, updateSparkles } from './chars.js';
 import { renderLineup, drawSprite } from './lineup.js';
 import { addArchitecture } from './arch.js';
+import { renderBooks } from './books.js';
 
 const PIXEL = 3; // render at 1/PIXEL resolution, upscale with nearest-neighbour => 3D pixel art
 const canvas = document.getElementById('scene');
@@ -220,10 +221,7 @@ let lastState = null;
 function render(st) {
   const prev = lastState; lastState = st;
   syncActors(st.agents);
-  document.getElementById('books').innerHTML = st.repos.map((r, i) => {
-    const busy = st.agents.some((a) => a.repo === r && a.status === 'working');
-    return `<div class="book ${busy ? 'busy' : ''}" title="${esc(r)}" style="background:${BOOKC[i % BOOKC.length]};height:${48 + (r.length % 4) * 4}px">${esc(r)}</div>`;
-  }).join('') || '<span class="cap">no repos open yet</span>';
+  if (!document.querySelector('.book-pop')) renderBooks(document.getElementById('books'), st, (id) => actors.get(id)?.look);
   const cast = Object.entries(st.cast || {}).sort((a, b) => b[1].last - a[1].last);
   document.getElementById('spells').innerHTML = cast.map(([k, c]) => `<span class="spell" title="cast ${c.count}× in ${esc(c.repos.join(', '))}">✦ ${esc(k)}${c.count > 1 ? ' ×' + c.count : ''}</span>`).join('') + `<span class="cap known" title="${esc(st.skills.join(', '))}">${cast.length ? '' : 'no spells cast yet · '}${st.skills.length} known</span>`;
   const u = st.usage?.remaining;
@@ -373,7 +371,13 @@ function showUsageNotice(kind, used, resets) {
 // ---------- data: live server, or demo mode ----------
 function demo() {
   const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode: fake agents'; document.body.append(note);
-  const st = { agents: [], repos: [], skills: ['commit-helper', 'test-runner', 'deploy', 'code-review'], cast: { 'code-review': { count: 3, last: 2, repos: ['web-shop'] }, 'test-runner': { count: 1, last: 1, repos: ['api-server'] } }, usage: { remaining: 0.15, week: 0.15, five: 0.9, weekResets: Math.floor(Date.now() / 1000) + 400000, source: 'claude' } };
+  const st = { library: [
+    { name: 'magical-library', active: true, branches: [{ name: 'main', date: Date.now() / 1e3 - 3600, subject: 'Cozy v1' }, { name: 'style-v3', date: Date.now() / 1e3 - 600, subject: 'Familiars and lore' }], tags: ['v1-cozy', 'v3-familiars'] },
+    { name: 'web-shop', active: true, branches: [{ name: 'feature/login', date: Date.now() / 1e3 - 900, subject: 'Login form' }, { name: 'main', date: Date.now() / 1e3 - 86400, subject: 'Initial shop' }], tags: [] },
+    { name: 'notes-app', active: true, branches: [{ name: 'main', date: Date.now() / 1e3 - 7200, subject: 'Search notes' }], tags: [] },
+    { name: 'api-server', active: true, branches: [{ name: 'fix/timeouts', date: Date.now() / 1e3 - 300, subject: 'Retry slow calls' }, { name: 'main', date: Date.now() / 1e3 - 172800, subject: 'v2 API' }], tags: ['v2.0'] },
+    { name: 'old-blog', active: false, branches: [{ name: 'main', date: Date.now() / 1e3 - 864000, subject: 'Last post' }], tags: [] }],
+    agents: [], repos: [], skills: ['commit-helper', 'test-runner', 'deploy', 'code-review'], cast: { 'code-review': { count: 3, last: 2, repos: ['web-shop'] }, 'test-runner': { count: 1, last: 1, repos: ['api-server'] } }, usage: { remaining: 0.15, week: 0.15, five: 0.9, weekResets: Math.floor(Date.now() / 1000) + 400000, source: 'claude' } };
   const repos = [['magical-library', 'main'], ['web-shop', 'feature/login'], ['notes-app', 'main'], ['api-server', 'fix/timeouts']];
   repos.forEach(([repo, branch], i) => st.agents.push({ id: 'd' + i, repo, branch, app: 'iTerm', term: 'ttys00' + (i + 1), status: 'working', message: '' }));
   const msgs = ['Want to commit and push?', 'Claude needs your permission to use Bash', 'Should I run the tests?'];
@@ -470,3 +474,4 @@ if (recTo) {
   rec.onstop = () => fetch(recTo, { method: 'POST', mode: 'no-cors', body: new Blob(parts, { type: 'text/plain' }) });
   setTimeout(() => { rec.start(); setTimeout(() => rec.stop(), 6000); }, 1500);
 }
+if (location.search.includes('openbook')) setTimeout(() => document.querySelector('.book')?.click(), 1500); // screenshot helper
