@@ -91,3 +91,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 #sound-on { font: inherit; font-size: 15px; padding: 8px 18px; background: var(--maroon); color: var(--ink); border: 3px solid var(--gold); cursor: pointer; box-shadow: 3px 3px 0 #0008; }
 #sound-on:hover { background: #8a2338; }
 .sound-card .link { display: block; margin: 10px auto 0; background: none; border: 0; color: #a99a80; font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; }
+/* welcome card: no dimming behind it, gold button */
+#sound-hint { background: none; }
+.sound-card { max-width: 460px; line-height: 1.6; }
+.sound-card p { font-size: 12px; }
+#sound-on { background: linear-gradient(#f2cf6b, #d9a83c); color: #3a2418; border-color: #fff1c2; font-weight: bold; text-shadow: 0 1px 0 #fff4; }
+#sound-on:hover { background: linear-gradient(#ffe08a, #e6b54a); }

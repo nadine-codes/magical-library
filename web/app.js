@@ -245,7 +245,7 @@ muteBtn.onclick = () => { localStorage.setItem("ml-muted", muted() ? "0" : "1");
 showMute();
 // Browsers block sound until the page has been clicked once since loading: keep one AudioContext, unlock it on first click.
 let ac = null;
-const soundHint = document.createElement('div'); soundHint.id = 'sound-hint'; soundHint.innerHTML = '<div class="sound-card"><h2>✦ Magical Library ✦</h2><p>Hear a chime when an agent finishes or needs you.</p><button id="sound-on">🔔 Enable sound</button><button id="sound-off" class="link">stay silent</button></div>';
+const soundHint = document.createElement('div'); soundHint.id = 'sound-hint'; soundHint.innerHTML = '<div class="sound-card"><h2>✦ Welcome to the Magical Library ✦</h2><p>The candles are lit and your wizards are gathering. Each one tends a spellbook of code. When a wizard finishes a spell or needs your word, a little chime will ring.</p><button id="sound-on">✨ Let the chimes ring</button><button id="sound-off" class="link">wander in silence</button></div>';
 soundHint.addEventListener('click', (e) => { if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); showMute(); soundHint.hidden = true; } }); document.body.append(soundHint);
 function unlockAudio() {
   try { ac ||= new AudioContext(); ac.resume(); } catch {}
