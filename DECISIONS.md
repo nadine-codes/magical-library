@@ -8,7 +8,7 @@
 
 **All art is drawn in code and original.** Maroon-and-gold palette, our own characters. Rejected: any Harry Potter names, houses, crests or lookalike characters, and any assets from existing games.
 
-**Potion = usage *remaining*.** A full potion means plenty left; it drains as you use it — like a mana bar.
+**Potion = usage *used*, synced from Claude Code.** It matches how Claude's own `/usage` reports it, so the numbers never need translating. We first showed usage remaining, like a mana bar, but it was confusing next to Claude's display. The status line feeds it automatically; we rejected scraping or guessing usage from logs.
 
 **Cut for time:** agents handing tasks to other agents, and keeping agent processes alive across app restarts. Noted as future work.
 

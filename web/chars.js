@@ -3,14 +3,14 @@ import * as THREE from 'three';
 
 // hair: long | bun | bob | short | bald ; hat: pointy | wide | hood | none ; beard: none | short | long
 export const LOOKS = [
-  { name: 'Wren', robe: '#6e1a2b', trim: '#e0b04a', hair: '#5a3520', skin: '#f1c9a5', hairStyle: 'long', hat: 'pointy', glasses: true, beard: 'none' }, // main: brunette, glasses, maroon & gold
-  { name: 'Oren', robe: '#2f6f6a', trim: '#efe3c2', hair: '#1f1a17', skin: '#8d5a3b', hairStyle: 'short', hat: 'wide', glasses: false, beard: 'short' },
-  { name: 'Mira', robe: '#5b3a7a', trim: '#d6b8ff', hair: '#f0c04a', skin: '#f6d7bd', hairStyle: 'long', hat: 'pointy', glasses: false, beard: 'none' },
-  { name: 'Alder', robe: '#7a7a8c', trim: '#c9a24a', hair: '#e8e4dc', skin: '#f0c9a8', hairStyle: 'short', hat: 'pointy', glasses: false, beard: 'long' },
-  { name: 'Sable', robe: '#8a3b22', trim: '#f2c14e', hair: '#1f1a17', skin: '#c68a5e', hairStyle: 'long', hat: 'hood', glasses: false, beard: 'none' },
-  { name: 'Finch', robe: '#243a66', trim: '#d08a4a', hair: '#7a4a2a', skin: '#f0c19c', hairStyle: 'short', hat: 'none', glasses: true, beard: 'none' },
-  { name: 'Ivy', robe: '#4a5d7a', trim: '#f3e6c8', hair: '#a8402a', skin: '#f7d9c4', hairStyle: 'bob', hat: 'wide', glasses: false, beard: 'none' },
-  { name: 'Bram', robe: '#5e6b2f', trim: '#e8b04a', hair: '#3b2a1e', skin: '#a8714a', hairStyle: 'bald', hat: 'none', glasses: true, beard: 'short' },
+  { name: 'Wren', lore: 'Keeper of the library. She knows where every book hides and never loses her glasses.', robe: '#6e1a2b', trim: '#e0b04a', hair: '#5a3520', skin: '#f1c9a5', hairStyle: 'long', hat: 'pointy', glasses: true, beard: 'none' }, // main: brunette, glasses, maroon & gold
+  { name: 'Alder', lore: 'Eldest of the circle. He has read every scroll twice and remembers the parts that matter.', robe: '#7a7a8c', trim: '#c9a24a', hair: '#e8e4dc', skin: '#f0c9a8', hairStyle: 'short', hat: 'pointy', glasses: false, beard: 'long' },
+  { name: 'Mira', lore: 'Star reader. She charts tidy paths through the most tangled code.', robe: '#5b3a7a', trim: '#d6b8ff', hair: '#f0c04a', skin: '#f6d7bd', hairStyle: 'long', hat: 'pointy', glasses: false, beard: 'none' },
+  { name: 'Oren', lore: 'Wandering scholar in a crooked hat, collector of rare spells from faraway repos.', robe: '#2f6f6a', trim: '#efe3c2', hair: '#1f1a17', skin: '#8d5a3b', hairStyle: 'short', hat: 'wide', glasses: false, beard: 'short' },
+  { name: 'Sable', lore: 'Hooded potion brewer. Her remedies cure bugs no one else can find.', robe: '#8a3b22', trim: '#f2c14e', hair: '#1f1a17', skin: '#c68a5e', hairStyle: 'long', hat: 'hood', glasses: false, beard: 'none' },
+  { name: 'Finch', lore: 'Apprentice tinkerer who tests every spell twice before it is cast.', tall: 1, robe: '#243a66', trim: '#d08a4a', hair: '#7a4a2a', skin: '#f0c19c', hairStyle: 'short', hat: 'none', glasses: true, beard: 'none' },
+  { name: 'Ivy', lore: 'Greenhouse witch who grows big features from tiny seeds.', robe: '#4a5d7a', trim: '#f3e6c8', hair: '#a8402a', skin: '#f7d9c4', hairStyle: 'bob', hat: 'wide', glasses: false, beard: 'none' },
+  { name: 'Bram', lore: 'Gentle giant of the archives and guardian of the old branches.', tall: 2, robe: '#5e6b2f', trim: '#e8b04a', hair: '#3b2a1e', skin: '#a8714a', hairStyle: 'bald', hat: 'none', glasses: true, beard: 'short' },
 ];
 
 const cache = {};
@@ -23,7 +23,7 @@ const darker = (c, k = 0.6) => '#' + new THREE.Color(c).multiplyScalar(k).getHex
 
 export function makeWizard(look, parent) {
   const g = new THREE.Group(); parent.add(g);
-  const body = new THREE.Group(); body.scale.setScalar(1.45); g.add(body);
+  const body = new THREE.Group(); body.scale.set(1.45, 1.45 * (1 + 0.07 * (look.tall || 0)), 1.45); g.add(body); // tall: Finch 1, Bram 2
   const M = (geo, c, x, y, z, p = body) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; };
   const pivot = (x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); body.add(p); return p; };
   const cap = (r, frac, c, y, tilt = -0.35) => { const m = M(new THREE.SphereGeometry(r, 10, 6, 0, Math.PI * 2, 0, Math.PI * frac), c, 0, y, 0); m.rotation.x = tilt; return m; };

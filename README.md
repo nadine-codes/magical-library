@@ -4,7 +4,7 @@ A live **dashboard for your AI coding agents** (Claude Code, Codex, ...): see ev
 
 ![Magical Library preview](docs/preview.gif)
 
-Each terminal window running an agent becomes a little witch or wizard. When an agent is working they wander the cathedral library; when one finishes or needs you ("Want to commit and push?") they float up with a glowing marker labelled with **the repo, branch and terminal** — so you know exactly which window is asking.
+Each terminal window running an agent becomes a little witch or wizard. When an agent is working they wander the cathedral library; when one finishes or needs you ("Want to commit and push?") they float up with a glowing marker labelled with **the repo, branch and terminal**, so you know exactly which window is asking.
 
 - **Bookshelf (top left):** your repos are the books.
 - **Potion:** how much of your Claude plan usage you have **used** (same as Claude's `/usage`). Teal under 50%, amber under 80%, red above.
@@ -56,4 +56,4 @@ Claude Code hooks (`SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

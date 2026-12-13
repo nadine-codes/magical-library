@@ -1,4 +1,4 @@
-// Magical Library — scene + live agent state. All art is drawn in code (original).
+// Magical Library: scene + live agent state. All art is drawn in code (original).
 import * as THREE from 'three';
 import { createFX } from './fx.js';
 import { addAtmosphere } from './atmos.js';
@@ -244,7 +244,7 @@ function render(st) {
 }
 const muted = () => localStorage.getItem("ml-muted") === "1";
 const muteBtn = document.getElementById("mute");
-const showMute = () => { muteBtn.textContent = muted() ? "🔕" : "🔔"; muteBtn.title = muted() ? "Sound off — click to turn on" : "Sound on — click to mute"; };
+const showMute = () => { muteBtn.textContent = muted() ? "🔕" : "🔔"; muteBtn.title = muted() ? "Sound off. Click to turn on" : "Sound on. Click to mute"; };
 muteBtn.onclick = () => { localStorage.setItem("ml-muted", muted() ? "0" : "1"); showMute(); };
 showMute();
 // Browsers block sound until the page has been clicked once since loading: keep one AudioContext, unlock it on first click.
@@ -261,7 +261,7 @@ function drawPicker() {
     b.onclick = () => { localStorage.setItem('ml-main', i); drawPicker(); recastActors(); };
     box.append(b);
   });
-  soundHint.querySelector('.pick-name').textContent = LOOKS[mainIdx()].name + (mainIdx() === 0 ? ' — the keeper of the library' : ' joins as your main familiar');
+  soundHint.querySelector('.pick-name').innerHTML = '<b>' + LOOKS[mainIdx()].name + '</b>: ' + LOOKS[mainIdx()].lore;
 }
 function recastActors() { // re-assign looks so the chosen character comes first
   for (const a of actors.values()) { scene.remove(a.w.g); a.tag.remove(); }
@@ -356,7 +356,7 @@ function showUsageNotice(kind, used, resets) {
 }
 // ---------- data: live server, or demo mode ----------
 function demo() {
-  const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode — fake agents'; document.body.append(note);
+  const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode: fake agents'; document.body.append(note);
   const st = { agents: [], repos: [], skills: ['commit-helper', 'test-runner', 'deploy', 'code-review'], cast: { 'code-review': { count: 3, last: 2, repos: ['web-shop'] }, 'test-runner': { count: 1, last: 1, repos: ['api-server'] } }, usage: { remaining: 0.15, week: 0.15, five: 0.9, weekResets: Math.floor(Date.now() / 1000) + 400000, source: 'claude' } };
   const repos = [['magical-library', 'main'], ['web-shop', 'feature/login'], ['notes-app', 'main'], ['api-server', 'fix/timeouts']];
   repos.forEach(([repo, branch], i) => st.agents.push({ id: 'd' + i, repo, branch, app: 'iTerm', term: 'ttys00' + (i + 1), status: 'working', message: '' }));
@@ -364,7 +364,7 @@ function demo() {
   const tick = () => {
     const a = pick(st.agents);
     a.status = pick(['working', 'working', 'waiting', 'done']);
-    a.message = a.status === 'waiting' ? pick(msgs) : a.status === 'done' ? 'Finished — your turn' : '';
+    a.message = a.status === 'waiting' ? pick(msgs) : a.status === 'done' ? 'Finished, your turn' : '';
     st.usage.remaining = Math.max(0.05, st.usage.remaining - 0.01);
     st.repos = [...new Set(st.agents.map((x) => x.repo))];
     render(structuredClone(st));

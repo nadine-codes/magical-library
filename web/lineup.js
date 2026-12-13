@@ -8,6 +8,7 @@ const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) 
 export function drawSprite(look, cv) {
   cv.width = 32; cv.height = 48; // drawn on a 16x24 grid at 2x, so faces can have finer detail
   const c = cv.getContext('2d'); c.clearRect(0, 0, 32, 48);
+  const lift = look.tall || 0; c.save(); c.translate(0, -lift * 2); // taller characters: body moves up, robe gets longer
   const P = (col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x * 2, y * 2, w * 2, h * 2); };
   const F = (col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); }; // fine (half-size) pixels
   const H = look.hair, hs = look.hairStyle, R = look.robe;
@@ -47,6 +48,7 @@ export function drawSprite(look, cv) {
   P(look.trim, 4, 15, 8, 1); P(look.trim, 7, 12, 2, 3);
   if (look.beard === 'long') { P(H, 6, 13, 4, 2); P(H, 7, 15, 2, 1); }
   P(look.skin, 3, 18); P(look.skin, 12, 18); P('#3a2418', 13, 14, 1, 5);
+  c.restore(); if (lift) { const R2 = look.robe; c.fillStyle = R2; c.fillRect(8, (20 - lift) * 2, 16, lift * 2); }
   // legs & boots
   P('#2a1d17', 5, 20, 2, 2); P('#2a1d17', 9, 20, 2, 2); P('#1a1210', 4, 22, 3, 2); P('#1a1210', 9, 22, 3, 2);
 }
@@ -69,11 +71,11 @@ export function renderLineup(el, agents, lookOf, onPick, roster) {
     if (a) {
       const [, label] = STATUS[a.status] || STATUS.idle;
       d.className = `hero ${inUse(a) ? 'busy' : 'open'} ${a.status}`;
-      d.title = `${look.name} — ${a.repo} · ${a.branch || ''} · ${a.app || ''} ${a.term || ''}${a.message ? '\n' + a.message : ''}`;
-      d.innerHTML = `${a.status === 'waiting' ? '<span class="alert">!</span>' : ''}<canvas></canvas><span class="nm">${esc(a.repo)}</span><span class="br">${esc(a.branch || '—')}</span><span class="pill ${inUse(a) ? a.status : 'free'}">${label}</span>`;
+      d.title = `${look.name}: ${a.repo} · ${a.branch || ''} · ${a.app || ''} ${a.term || ''}${a.message ? '\n' + a.message : ''}`;
+      d.innerHTML = `${a.status === 'waiting' ? '<span class="alert">!</span>' : ''}<canvas></canvas><span class="nm">${esc(a.repo)}</span><span class="br">${esc(a.branch || '-')}</span><span class="pill ${inUse(a) ? a.status : 'free'}">${label}</span>`;
       d.onclick = () => onPick(a.id);
     } else {
-      d.className = 'hero free'; d.title = `${look.name} — not assigned to an agent`;
+      d.className = 'hero free'; d.title = `${look.name}: ${look.lore || ''} (not assigned to an agent)`;
       d.innerHTML = `<canvas></canvas><span class="nm">${esc(look.name)}</span><span class="br">&nbsp;</span><span class="pill free">free</span>`;
     }
     drawSprite(look, d.querySelector('canvas'));

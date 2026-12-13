@@ -1,4 +1,4 @@
-# Magical Library — rules for Claude
+# Magical Library: rules for Claude
 
 - This is a hackathon build broadcast live on NewTv.Dev. Everything must be built in-session; never copy in pre-made code or assets.
 - **Art must be original.** Wizard/witch theme is fine; no Harry Potter names, houses, crests, characters or lookalikes, and no assets from other games or sites. Draw everything in code.

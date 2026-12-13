@@ -72,7 +72,7 @@ function handleEvent(ev, headers) {
   });
   if (name === 'Notification') a.message = ev.message || 'Needs your attention';
   else if (name === 'UserPromptSubmit') a.message = '';
-  else if (name === 'Stop') a.message = 'Finished — your turn';
+  else if (name === 'Stop') a.message = 'Finished, your turn';
   agents.set(id, a);
 }
 
