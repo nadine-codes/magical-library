@@ -32,7 +32,7 @@ export function drawSprite(look, cv) {
   } else { P('#1b1414', 6, 8); P('#1b1414', 9, 8); }
   const fem = ['long', 'bun', 'bob'].includes(hs) && look.beard === 'none';
   // rounded chin for everyone (face is fine-pixels x10..21, y12..23)
-  for (const [x, y] of [[10, 23], [21, 23], [10, 22], [21, 22], [11, 23], [20, 23]]) { if (hs === 'long' || hs === 'bob') F(H, x, y); else c.clearRect(x, y, 1, 1); }
+  for (const [x, y] of [[10, 23], [21, 23], [10, 22], [21, 22], [11, 23], [20, 23]]) { if (hs === 'long') F(H, x, y); else c.clearRect(x, y, 1, 1); }
   if (fem) {
     F('#c25a66', 15, 20, 2, 1); // small pink lips
     F('#f2a0a0', 11, 19, 2, 1); F('#f2a0a0', 19, 19, 2, 1); // rosy cheeks

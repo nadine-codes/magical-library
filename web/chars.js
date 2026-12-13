@@ -5,7 +5,7 @@ import * as THREE from 'three';
 export const LOOKS = [
   { name: 'Wren', robe: '#6e1a2b', trim: '#e0b04a', hair: '#5a3520', skin: '#f1c9a5', hairStyle: 'long', hat: 'pointy', glasses: true, beard: 'none' }, // main: brunette, glasses, maroon & gold
   { name: 'Oren', robe: '#2f6f6a', trim: '#efe3c2', hair: '#1f1a17', skin: '#8d5a3b', hairStyle: 'short', hat: 'wide', glasses: false, beard: 'short' },
-  { name: 'Mira', robe: '#5b3a7a', trim: '#d6b8ff', hair: '#e7c873', skin: '#f6d7bd', hairStyle: 'bun', hat: 'pointy', glasses: false, beard: 'none' },
+  { name: 'Mira', robe: '#5b3a7a', trim: '#d6b8ff', hair: '#f0c04a', skin: '#f6d7bd', hairStyle: 'long', hat: 'pointy', glasses: false, beard: 'none' },
   { name: 'Alder', robe: '#7a7a8c', trim: '#c9a24a', hair: '#e8e4dc', skin: '#f0c9a8', hairStyle: 'short', hat: 'pointy', glasses: false, beard: 'long' },
   { name: 'Sable', robe: '#8a3b22', trim: '#f2c14e', hair: '#1f1a17', skin: '#c68a5e', hairStyle: 'long', hat: 'hood', glasses: false, beard: 'none' },
   { name: 'Finch', robe: '#243a66', trim: '#d08a4a', hair: '#7a4a2a', skin: '#f0c19c', hairStyle: 'short', hat: 'none', glasses: true, beard: 'none' },
