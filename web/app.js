@@ -249,11 +249,11 @@ const soundHint = document.createElement('div'); soundHint.id = 'sound-hint'; so
 soundHint.addEventListener('click', (e) => { if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); showMute(); soundHint.hidden = true; } }); document.body.append(soundHint);
 function unlockAudio() {
   try { ac ||= new AudioContext(); ac.resume(); } catch {}
-  soundHint.hidden = (ac?.state === 'running' && !location.search.includes('soundprompt')) || muted();
+  soundHint.hidden = (ac?.state === 'running' && !location.search.includes('soundprompt')) || muted() || location.search.includes('nosplash');
 }
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlockAudio);
 unlockAudio(); setInterval(unlockCheck, 1000);
-function unlockCheck() { soundHint.hidden = (ac?.state === 'running' && !location.search.includes('soundprompt')) || muted(); }
+function unlockCheck() { soundHint.hidden = (ac?.state === 'running' && !location.search.includes('soundprompt')) || muted() || location.search.includes('nosplash'); }
 function chime(f1 = 880, f2 = 1320) {
   try {
     ac ||= new AudioContext(); if (ac.state !== 'running') ac.resume();

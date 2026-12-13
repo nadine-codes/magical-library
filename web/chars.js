@@ -33,7 +33,7 @@ export function makeWizard(look, parent) {
   M(new THREE.CylinderGeometry(0.27, 0.52, 1.0, 10), look.robe, 0, 0.78, 0);
   M(new THREE.CylinderGeometry(0.53, 0.54, 0.08, 10), look.trim, 0, 0.3, 0);
   M(new THREE.CylinderGeometry(0.35, 0.36, 0.07, 10), look.trim, 0, 1.0, 0);
-  M(new THREE.SphereGeometry(0.31, 10, 6), look.robe, 0, 1.24, 0).scale.set(1.15, 0.55, 0.9);
+  M(new THREE.SphereGeometry(0.31, 10, 6), look.robe, 0, 1.12, 0).scale.set(1.15, 0.42, 0.9); // shoulders sit below the chin
   // curved cape (open half-shell behind the body)
   const cape = pivot(0, 1.27, -0.04);
   const capeMat = new THREE.MeshLambertMaterial({ color: darker(look.robe, 0.72), flatShading: true, side: THREE.DoubleSide });

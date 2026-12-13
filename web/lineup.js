@@ -24,7 +24,11 @@ export function drawSprite(look, cv) {
   P(look.skin, 5, 6, 6, 6); if (hs === 'bald') P(shade(look.skin, 0.9), 5, 6, 6, 1);
   if (hs !== 'bald' && look.hat !== 'hood') P(H, 5, 6, 6, 1);
   P('#1b1414', 6, 8); P('#1b1414', 9, 8);
-  if (look.glasses) { P('#111', 5, 8); P('#111', 7, 8); P('#111', 8, 8); P('#111', 10, 8); }
+  if (look.glasses) { // gold wire frames around each eye + bridge, eyes stay visible inside
+    const G = '#d6a94a', lens = '#e9f3ff';
+    for (const x0 of [5, 8]) { P(G, x0, 7, 3, 1); P(G, x0, 9, 3, 1); P(G, x0, 8); P(G, x0 + 2, 8); }
+    P(lens, 6, 7); P(lens, 9, 7); P('#1b1414', 6, 8); P('#1b1414', 9, 8);
+  }
   P(shade(look.skin, 0.75), 7, 10, 2, 1);
   if (look.beard === 'short') { P(H, 5, 10, 6, 2); P(look.skin, 7, 10, 2, 1); }
   if (look.beard === 'long') { P(H, 5, 10, 6, 3); P(H, 6, 13, 4, 2); P(H, 7, 15, 2, 1); }
