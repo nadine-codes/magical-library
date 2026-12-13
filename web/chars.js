@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 // hair: long | bun | bob | short | bald ; hat: pointy | wide | hood | none ; beard: none | short | long
 export const LOOKS = [
-  { name: 'Wren', lore: 'Keeper of the library. She knows where every book hides and never loses her glasses.', robe: '#6e1a2b', trim: '#e0b04a', hair: '#5a3520', skin: '#f1c9a5', hairStyle: 'long', hat: 'pointy', glasses: true, beard: 'none' }, // main: brunette, glasses, maroon & gold
+  { name: 'Wren', slim: true, lore: 'Keeper of the library. She knows where every book hides and never loses her glasses.', robe: '#6e1a2b', trim: '#e0b04a', hair: '#5a3520', skin: '#f1c9a5', hairStyle: 'long', hat: 'pointy', glasses: true, beard: 'none' }, // main: brunette, glasses, maroon & gold
   { name: 'Alder', lore: 'Eldest of the circle. He has read every scroll twice and remembers the parts that matter.', robe: '#7a7a8c', trim: '#c9a24a', hair: '#e8e4dc', skin: '#f0c9a8', hairStyle: 'short', hat: 'pointy', glasses: false, beard: 'long' },
   { name: 'Mira', lore: 'Star reader. She charts tidy paths through the most tangled code.', robe: '#5b3a7a', trim: '#d6b8ff', hair: '#f0c04a', skin: '#f6d7bd', hairStyle: 'long', hat: 'pointy', glasses: false, beard: 'none' },
   { name: 'Oren', lore: 'Wandering scholar and collector of rare spells from faraway repos.', robe: '#2f6f6a', trim: '#efe3c2', hair: '#1f1a17', skin: '#8d5a3b', hairStyle: 'short', hat: 'wide', glasses: false, beard: 'short' },
@@ -44,7 +44,7 @@ export function makeWizard(look, parent) {
   const tip = new THREE.Object3D(); tip.position.set(0, 0.3, 0); wand.add(tip);
   // round head
   const hy = 1.62;
-  M(new THREE.SphereGeometry(0.31, 12, 10), look.skin, 0, hy, 0).scale.set(0.95, 1, 0.92); // smaller, smoother head
+  M(new THREE.SphereGeometry(0.31, 12, 10), look.skin, 0, hy, 0).scale.set(look.slim ? 0.86 : 0.95, 1, 0.92); // smaller, smoother head
   for (const x of [-0.12, 0.12]) M(new THREE.BoxGeometry(0.06, 0.09, 0.03), '#1b1414', x, hy + 0.02, 0.3);
   M(new THREE.SphereGeometry(0.05, 5, 4), darker(look.skin, 0.85), 0, hy - 0.07, 0.31);
   if (look.glasses) {

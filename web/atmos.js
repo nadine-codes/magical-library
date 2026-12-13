@@ -45,8 +45,8 @@ export function addAtmosphere({ scene, sun, hemi, candles, wallZ = -10 }) {
   for (const c of candles) glow(c.position.clone().add(new THREE.Vector3(0, 0.1, 0)), '#ffb347', 1.6);
 
   // floating candles under the vault
-  const wax = new THREE.MeshLambertMaterial({ color: '#f6eedc', flatShading: true });
-  const flame = new THREE.MeshLambertMaterial({ color: '#ffcf5a', emissive: '#ffb030' });
+  const wax = new THREE.MeshLambertMaterial({ color: '#f4c95a', emissive: '#a8741a', flatShading: true }); // golden candles
+  const flame = new THREE.MeshBasicMaterial({ color: '#fff3b0' });
   for (let i = 0; i < 18; i++) {
     const g = new THREE.Group();
     const h = 0.5 + Math.random() * 0.4;
