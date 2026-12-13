@@ -6,7 +6,7 @@ A live **dashboard for your AI coding agents** (Claude Code, Codex, ...): see ev
 
 Each terminal window running an agent becomes a little witch or wizard. When an agent is working they wander the cathedral library; when one finishes or needs you ("Want to commit and push?") they float up with a glowing marker labelled with **the repo, branch and terminal**, so you know exactly which window is asking.
 
-- **Bookshelf (top left):** every repo an agent has worked in is a book, remembered after its window closes (dimmed). Ribbon bookmarks are its branches; the gold glowing ribbon is the branch an agent is on right now. A ✦ charm means the repo has tags. Click a book to see its branches, which familiar is on each, the last commit and the tags.
+- **Bookshelf (top left):** every repo an agent has worked in is a book, remembered after its window closes (dimmed). Ribbon bookmarks are its git **branches**; the glowing gold ribbon is the branch an agent is on right now. A ✦ at the bottom means the repo has git **tags** (saved versions). Click a book to see its branches, which familiar is on each, the last commit and the tags.
 - **Potion:** how much of your Claude plan usage you have **used** (same as Claude's `/usage`). Teal under 50%, amber under 80%, red above.
 - **Spells:** skills your agents have actually cast (hover for how often and in which repos). The small "N known" note lists skills installed but not used yet.
 - **Characters (bottom left):** one per agent window, with a status: `working`, `waiting on you`, `done`.

@@ -195,3 +195,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 .book .charm { cursor: help; padding: 2px 4px; }
 .book .charm:hover::after { content: attr(data-tags); position: absolute; left: 50%; top: 100%; transform: translateX(-20%); margin-top: 6px; z-index: 7; white-space: nowrap;
   padding: 4px 8px; font-size: 10px; color: #4a2e1e; background: #f8ebc9; border: 2px solid #c9973c; box-shadow: 3px 3px 0 #0008; text-shadow: none; }
+/* ribbons just past the book top; no hover lift; git-named sections in the pop-up */
+.book .ribbon { top: -10px; width: 4px; }
+#books { padding-top: 16px; min-height: 124px; }
+.book:hover { transform: none; }
+.book .charm { cursor: pointer; }
+.book .charm:hover::after { content: none; }
+.book-hint { margin: 4px 0 0; font-size: 10px; text-transform: none; letter-spacing: 0; }
+.book-pop h4 { margin: 8px 0 2px; font-size: 11px; color: #6e1a2b; }
+.book-pop h4 small { font-weight: normal; color: #7a5a3a; }
