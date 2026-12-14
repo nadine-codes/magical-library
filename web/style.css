@@ -272,8 +272,8 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 @keyframes chime-bob { 0%, 100% { transform: translateY(0); box-shadow: 3px 3px 0 #0008, 0 0 0 #ffd76a00; } 50% { transform: translateY(-2px); box-shadow: 3px 5px 0 #0007, 0 0 10px #ffd76a99; } }
 .demo #sound-on { animation: chime-bob 1.6s ease-in-out infinite; }
 .demo #sound-on:hover { animation-play-state: paused; }
-/* the welcome overlay blocks the library behind it: plain arrow there, pointer only on things you can press */
-#sound-hint { cursor: default; } .sound-card button { cursor: pointer; }
+/* the welcome overlay: a tap anywhere starts (= Let the chimes ring), so the whole thing shows a pointer */
+#sound-hint, .sound-card button { cursor: pointer; }
 /* demo site: a golden shine sweeps across the "Let the chimes ring" button */
 @keyframes chime-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
 .demo #sound-on { position: relative; overflow: hidden; }

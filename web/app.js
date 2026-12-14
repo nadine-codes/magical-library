@@ -418,9 +418,9 @@ drawPicker();
 setTimeout(() => {
   if (!document.body.classList.contains('demo') || soundHint.hidden) return;
   let changed = false;
-  const sweep = setInterval(() => { localStorage.setItem('ml-main', (mainIdx() + 1) % LOOKS.length); drawPicker(); changed = true; }, 750);
+  const sweep = setInterval(() => { localStorage.setItem('ml-main', (mainIdx() + 1) % LOOKS.length); drawPicker(); changed = true; }, 1500);
   const stop = () => { clearInterval(sweep); if (changed) recastActors(); };
-  soundHint.addEventListener('pointerdown', stop, { once: true });
+  soundHint.addEventListener('pointerdown', stop, { once: true }); soundHint.addEventListener('click', stop, { once: true, capture: true });
   addEventListener('keydown', stop, { once: true, capture: true });
 }, 900);
 addEventListener('keydown', (e) => { // scroll keys: arrows pick a character, Enter = "Let the chimes ring"
@@ -432,6 +432,7 @@ addEventListener('keydown', (e) => { // scroll keys: arrows pick a character, En
   } else if (e.key === 'Enter') { e.preventDefault(); document.getElementById('sound-on').click(); }
 });
 soundHint.addEventListener('click', (e) => {
+  if (!e.target.closest('button')) { document.getElementById('sound-on').click(); return; } // a tap anywhere else = "Let the chimes ring"
   if (e.target.id === 'sound-off') { localStorage.setItem('ml-muted', '1'); localStorage.setItem('ml-music', '0'); showMute(); showMusic(); splashDone = true; }
   if (e.target.id === 'sound-on') { localStorage.setItem('ml-muted', '0'); localStorage.setItem('ml-music', '1'); showMute(); showMusic(); splashDone = true; unlockAudio(); }
   unlockCheck();
