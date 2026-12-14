@@ -466,6 +466,13 @@ function chime(f1 = 880, f2 = 1320) {
   } catch {}
 }
 
+// phones: minimize / restore the shelf (remembered)
+{
+  const shelf = document.getElementById('shelf'), btn = document.getElementById('shelf-min');
+  const set = (min) => { shelf.classList.toggle('min', min); btn.textContent = min ? '+' : '–'; btn.title = min ? 'Show the shelf' : 'Minimize the shelf'; localStorage.setItem('ml-shelf-min', min ? '1' : '0'); };
+  set(localStorage.getItem('ml-shelf-min') === '1');
+  btn.onclick = () => set(!shelf.classList.contains('min'));
+}
 // click the potion to set how much usage is left (see /usage in Claude Code): inline input, no browser prompt
 {
   const row = document.querySelector('.potion-row'), txt = document.getElementById('potion-text');
