@@ -291,8 +291,8 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 @media (min-width: 641px) { .demo #demo-note { bottom: 28px; } .demo #newtv { bottom: 50px; }
   #award .aw1, #award .aw2 { display: inline; } #award .aw2 { margin: 0; } #award .aw2::before { content: ' · '; color: #b5a384; } } /* one line on desktop */
 @media (max-width: 640px) {
-  #award { top: 70px; bottom: auto; right: 8px; font-size: 8px; letter-spacing: 1px; line-height: 1.5; }
-  #award .sep { display: none; } #award .aw-place { display: block; }
+  #award { top: 8px; bottom: auto; right: 8px; font-size: 8px; letter-spacing: 1px; line-height: 1.5; }
+  #award .sep, #award .aw-place, #award .aw2 { display: none; } /* phones: just the medal + Hackathon Winner, above the Copy button */
 }
 /* phones: shrink the panels so the library shows through, keep everything on screen */
 @media (max-width: 640px) {
@@ -300,7 +300,7 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
   #shelf { top: 10px; }
   #party { bottom: 10px; width: 560px; }
   /* install prompt: a small "Copy" button top right that opens the full box */
-  #tell-agent { top: 8px; right: 8px; width: min(256px, calc(100vw - 20px)); box-sizing: border-box; }
+  #tell-agent { top: 24px; right: 8px; width: min(256px, calc(100vw - 20px)); box-sizing: border-box; }
   #tell-agent:not(.open) { width: auto; padding: 0; background: none; border: 0; box-shadow: none; }
   #tell-agent:not(.open) > :not(#tell-toggle) { display: none; }
   #tell-toggle { display: block; font: inherit; font-size: 11px; padding: 5px 10px; background: #6e1a2b; color: #f3dfa8; border: 2px solid #c9973c; box-shadow: 0 0 0 2px #3a2414; cursor: pointer; }
@@ -309,7 +309,7 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
   #tell-agent.open #tell-toggle { position: absolute; top: 4px; right: 4px; padding: 0 6px; font-size: 12px; box-shadow: none; }
   #banner { top: auto; bottom: 222px; max-width: calc(100vw - 32px); width: max-content; font-size: 11px; padding: 6px 10px; text-align: center; }
   #zoom { left: auto; right: 6px; bottom: 14px; } /* stacked in the gap right of the familiars panel */
-  #demo-note { top: 44px; bottom: auto; right: 8px; font-size: 9px; width: 11ch; text-align: right; } /* demo mode: / fake agents */
+  #demo-note { top: 60px; bottom: auto; right: 8px; font-size: 9px; width: 11ch; text-align: right; } /* demo mode: / fake agents */
   /* shelf: books and potion side by side, tip tucked into the top right corner */
   #shelf { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 18px; align-items: end; width: auto; max-width: 560px; }
   /* books on the left; spells stacked on top, potion below, on the right */
