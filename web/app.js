@@ -464,7 +464,7 @@ function chime(f1 = 880, f2 = 1320) {
   const row = document.querySelector('.potion-row'), txt = document.getElementById('potion-text');
   row.style.cursor = 'pointer'; row.title = 'Plan usage used, synced from Claude Code. Click to set by hand.';
   row.addEventListener('click', () => {
-    if (row.querySelector('input')) return;
+    if (row.querySelector('input') || document.getElementById('demo-note')) return; // demo (e.g. Vercel) has no server to save to
     const cur = lastState?.usage?.remaining;
     txt.innerHTML = '<input id="usage-in" inputmode="numeric" placeholder="% used" size="5"><span class="cap" style="display:inline;margin-left:6px">enter ↵</span>';
     const inp = txt.querySelector('input'); inp.value = cur != null ? Math.round((1 - cur) * 100) : ''; inp.focus(); inp.select();
@@ -544,6 +544,7 @@ function showUsageNotice(kind, used, resets) {
 }
 // ---------- data: live server, or demo mode ----------
 function demo() {
+  const pr = document.querySelector('.potion-row'); pr.style.cursor = ''; pr.title = 'Plan usage used (demo numbers)';
   const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode: fake agents'; document.body.append(note);
   const st = { library: [
     { name: 'magical-library', active: true, branches: [{ name: 'main', date: Date.now() / 1e3 - 3600, subject: 'Cozy v1' }, { name: 'style-v3', date: Date.now() / 1e3 - 600, subject: 'Familiars and lore' }], tags: ['v1-cozy', 'v3-familiars'] },
