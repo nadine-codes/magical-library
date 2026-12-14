@@ -265,3 +265,18 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 #tell-agent b { line-height: 1.4; } #tell-agent code { text-align: left; line-height: 1.35; overflow-wrap: anywhere; }
 #tell-agent button { width: 100%; }
 #tell-agent b { letter-spacing: 0; }
+/* phones: shrink the panels so the library shows through, keep everything on screen */
+@media (max-width: 640px) {
+  #shelf, #party { zoom: .6; left: 10px; }
+  #shelf { top: 10px; }
+  #party { bottom: 10px; width: 560px; }
+  #tell-agent { display: none !important; } /* the install prompt is for a computer; the phone visitor just looks around */
+  #banner { top: auto; bottom: 222px; max-width: calc(100vw - 32px); width: max-content; font-size: 11px; padding: 6px 10px; text-align: center; }
+  #zoom { left: auto; right: 10px; bottom: auto; top: 30px; }
+  #demo-note { top: 112px; bottom: auto; right: 10px; width: 70px; text-align: right; }
+  .sound-card { max-width: calc(100vw - 56px); padding: 26px 18px 22px; }
+  .sound-card h2 { white-space: normal; font-size: 15px; }
+  .sound-card p { font-size: 11px; }
+  .pick-one canvas { width: 56px; height: 84px; } /* 4 + 4 */
+  .tag { font-size: 9px; padding: 1px 4px; border-width: 1px; } .tag .bubble { font-size: 9px; max-width: 140px; }
+}
