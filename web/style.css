@@ -223,7 +223,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140d16; fon
 .book .spine-title { inset: 36px 0 14px; }
 #books { padding-top: 8px; }
 .shelf-tip { top: 44px; right: 14px; font-size: 9px; padding: 3px 7px; }
-.tip-short { display: none; } @media (max-width: 640px) { .tip-short { display: inline; } }
+.tip-short, .cap-short { display: none; }
+@media (max-width: 640px) { .tip-short { display: inline; } .cap-short { display: block; } .cap-long, #spells .known { display: none; } }
 /* gold studs instead of red gems; familiars panel never scrolls or shifts */
 .panel::before { --gem: radial-gradient(circle, #fff3c0 0 1.5px, #e0b04a 1.5px 3.5px, #7a5a10 3.5px 4.5px, transparent 5px); }
 #party { overflow: visible; max-height: none; }
@@ -273,8 +274,7 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
   #party { bottom: 10px; width: 560px; }
   #tell-agent { display: none !important; } /* the install prompt is for a computer; the phone visitor just looks around */
   #banner { top: auto; bottom: 222px; max-width: calc(100vw - 32px); width: max-content; font-size: 11px; padding: 6px 10px; text-align: center; }
-  #zoom { left: 10px; bottom: 222px; flex-direction: row; }
-  #banner { bottom: 266px; }
+  #zoom { left: auto; right: 6px; bottom: 14px; } /* stacked in the gap right of the familiars panel */
   #demo-note { top: 8px; bottom: auto; right: 8px; font-size: 9px; }
   /* shelf: books and potion side by side, tip tucked into the top right corner */
   #shelf { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: end; width: auto; max-width: 560px; }
