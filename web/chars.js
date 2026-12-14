@@ -4,7 +4,7 @@ import * as THREE from 'three';
 // hair: long | bun | bob | short | bald ; hat: pointy | wide | hood | none ; beard: none | short | long
 export const LOOKS = [
   { name: 'Wren', lore: 'Keeper of the library. She knows where every book hides and never loses her glasses.', robe: '#6e1a2b', trim: '#e0b04a', hair: '#5a3520', skin: '#f1c9a5', hairStyle: 'long', hat: 'pointy', glasses: true, beard: 'none' }, // main: brunette, glasses, maroon & gold
-  { name: 'Alder', lore: 'Eldest of the circle. He has read every scroll twice and remembers the parts that matter.', robe: '#7a7a8c', trim: '#c9a24a', hair: '#e8e4dc', skin: '#f0c9a8', hairStyle: 'short', hat: 'pointy', glasses: false, beard: 'long' },
+  { name: 'Alder', lore: 'Eldest of the circle. He has read every scroll twice.', robe: '#7a7a8c', trim: '#c9a24a', hair: '#e8e4dc', skin: '#f0c9a8', hairStyle: 'short', hat: 'pointy', glasses: false, beard: 'long' },
   { name: 'Mira', lore: 'Star reader. She charts tidy paths through the most tangled code.', robe: '#5b3a7a', trim: '#d6b8ff', hair: '#f0c04a', skin: '#f6d7bd', hairStyle: 'long', hat: 'pointy', glasses: false, beard: 'none' },
   { name: 'Oren', lore: 'Wandering scholar and collector of rare spells from faraway repos.', robe: '#2f6f6a', trim: '#efe3c2', hair: '#1f1a17', skin: '#8d5a3b', hairStyle: 'short', hat: 'wide', glasses: false, beard: 'short' },
   { name: 'Sable', lore: 'Hooded potion brewer. Her remedies cure bugs no one else can find.', robe: '#8a3b22', trim: '#f2c14e', hair: '#1f1a17', skin: '#c68a5e', hairStyle: 'long', hat: 'hood', glasses: false, beard: 'none' },

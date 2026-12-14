@@ -272,7 +272,14 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 @keyframes chime-bob { 0%, 100% { transform: translateY(0); box-shadow: 3px 3px 0 #0008, 0 0 0 #ffd76a00; } 50% { transform: translateY(-2px); box-shadow: 3px 5px 0 #0007, 0 0 10px #ffd76a99; } }
 .demo #sound-on { animation: chime-bob 1.6s ease-in-out infinite; }
 .demo #sound-on:hover { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .demo #sound-on { animation: none; } }
+/* the welcome overlay blocks the library behind it: plain arrow there, pointer only on things you can press */
+#sound-hint { cursor: default; } .sound-card button { cursor: pointer; }
+/* demo site: a golden shine sweeps across the "Let the chimes ring" button */
+@keyframes chime-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+.demo #sound-on { position: relative; overflow: hidden; }
+.demo #sound-on::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; transform: skewX(-20deg); pointer-events: none;
+  background: linear-gradient(90deg, #ffd76a00, #fff1bfcc, #ffd76a00); animation: chime-shine 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .demo #sound-on, .demo #sound-on::after { animation: none; } }
 #newtv { position: fixed; right: 12px; bottom: 30px; z-index: 5; padding: 6px 14px; font: bold 13px ui-monospace, monospace; letter-spacing: 1px; color: #f2cf6b; text-decoration: none;
   background: linear-gradient(#6e1a2b, #4a1020); border: 2px solid #c9973c; box-shadow: 0 0 0 2px #3a2414, 0 4px 12px #0008; }
 #newtv:hover { filter: brightness(1.2); } #newtv[hidden] { display: none; }
@@ -281,7 +288,8 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 #award { position: fixed; right: 12px; bottom: 8px; z-index: 5; text-align: right; font: 10px ui-monospace, Menlo, monospace; letter-spacing: 2px; text-transform: uppercase; color: #b5a384; text-shadow: 0 1px 2px #000c; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 6px #000c; }
 #award[hidden] { display: none; } #award b { font-weight: normal; color: #e3d4b6; } #award .medal { letter-spacing: 0; }
 #award .aw2 { margin-top: 5px; color: #8e7d62; }
-@media (min-width: 641px) { .demo #demo-note { bottom: 46px; } .demo #newtv { bottom: 68px; } }
+@media (min-width: 641px) { .demo #demo-note { bottom: 28px; } .demo #newtv { bottom: 50px; }
+  #award .aw1, #award .aw2 { display: inline; } #award .aw2 { margin: 0; } #award .aw2::before { content: ' · '; color: #b5a384; } } /* one line on desktop */
 @media (max-width: 640px) {
   #award { top: 70px; bottom: auto; right: 8px; font-size: 8px; letter-spacing: 1px; line-height: 1.5; }
   #award .sep { display: none; } #award .aw-place { display: block; }
