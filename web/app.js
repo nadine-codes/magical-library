@@ -598,7 +598,7 @@ function updateCamera(dt) {
   const z = a ? 2.2 : userZoom; if (Math.abs(camera.zoom - z) > 0.001) { camera.zoom += (z - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
 }
 // drag to look around, scroll / pinch to zoom, Esc to reset
-const START_ZOOM = new URLSearchParams(location.search).get("zoom") ? +new URLSearchParams(location.search).get("zoom") : 1.45; let userZoom = START_ZOOM, drag = null, dragged = false;
+const START_ZOOM = new URLSearchParams(location.search).get("zoom") ? +new URLSearchParams(location.search).get("zoom") : (innerWidth < 640 ? 0.8 : 1.45); let userZoom = START_ZOOM, drag = null, dragged = false;
 camHome.set(1, 0, 2); camLook.copy(camHome);
 const HOME = camHome.clone(), right = new THREE.Vector3(), up = new THREE.Vector3();
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; dragged = false; canvas.setPointerCapture(e.pointerId); });
