@@ -413,6 +413,19 @@ function recastActors() { // re-assign looks so the chosen character comes first
 }
 if (!splashDone) localStorage.setItem('ml-main', 0); // the welcome scroll always starts on Wren
 drawPicker();
+// demo site: a highlight sweeps across the characters so visitors see they can pick one; stops once they touch the scroll
+setTimeout(() => {
+  if (!document.body.classList.contains('demo') || soundHint.hidden) return;
+  let k = 0;
+  const sweep = setInterval(() => {
+    const all = soundHint.querySelectorAll('.pick-one');
+    all.forEach((b, i) => b.classList.toggle('peek', i === k % (LOOKS.length + 3))); // 3 quiet beats between sweeps
+    k++;
+  }, 260);
+  const stop = () => { clearInterval(sweep); soundHint.querySelectorAll('.peek').forEach((b) => b.classList.remove('peek')); };
+  for (const ev of ['pointerdown', 'pointerover', 'keydown']) soundHint.addEventListener(ev, stop, { once: true });
+  addEventListener('keydown', stop, { once: true });
+}, 900);
 addEventListener('keydown', (e) => { // scroll keys: arrows pick a character, Enter = "Let the chimes ring"
   if (soundHint.hidden) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
