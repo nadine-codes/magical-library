@@ -278,13 +278,13 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 #newtv:hover { filter: brightness(1.2); } #newtv[hidden] { display: none; }
 @media (max-width: 640px) { #newtv { display: none; } }
 /* demo site: hackathon award + copyright, bottom right under the demo note */
-#award { position: fixed; right: 12px; bottom: 8px; z-index: 5; text-align: right; font: 10px ui-monospace, Menlo, monospace; letter-spacing: 2px; text-transform: uppercase; color: #b5a384; text-shadow: 0 1px 2px #000c; pointer-events: none; padding: 6px 10px; background: #120b08cc; border: 1px solid #3a2a1a; }
+#award { position: fixed; right: 12px; bottom: 8px; z-index: 5; text-align: right; font: 10px ui-monospace, Menlo, monospace; letter-spacing: 2px; text-transform: uppercase; color: #b5a384; text-shadow: 0 1px 2px #000c; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 6px #000c; }
 #award[hidden] { display: none; } #award b { font-weight: normal; color: #e3d4b6; } #award .medal { letter-spacing: 0; }
 #award .aw2 { margin-top: 5px; color: #8e7d62; }
-@media (min-width: 641px) { .demo #demo-note { bottom: 64px; } .demo #newtv { bottom: 86px; } }
+@media (min-width: 641px) { .demo #demo-note { bottom: 46px; } .demo #newtv { bottom: 68px; } }
 @media (max-width: 640px) {
   #award { top: 70px; bottom: auto; right: 8px; font-size: 8px; letter-spacing: 1px; line-height: 1.5; }
-  #award .sep { display: none; } #award .aw-place { display: block; } #award .aw-place { max-width: 15em; margin-left: auto; }
+  #award .sep { display: none; } #award .aw-place { display: block; }
 }
 /* phones: shrink the panels so the library shows through, keep everything on screen */
 @media (max-width: 640px) {
