@@ -413,18 +413,15 @@ function recastActors() { // re-assign looks so the chosen character comes first
 }
 if (!splashDone) localStorage.setItem('ml-main', 0); // the welcome scroll always starts on Wren
 drawPicker();
-// demo site: a highlight walks slowly across the characters so visitors see they can pick one; keeps going until they click or press a key
+// demo site: the selection walks slowly through the characters (box, name and lore) so visitors see they can pick one;
+// it keeps going until they click or press a key, and whoever is showing then is their pick
 setTimeout(() => {
   if (!document.body.classList.contains('demo') || soundHint.hidden) return;
-  let k = 0;
-  const sweep = setInterval(() => {
-    const all = soundHint.querySelectorAll('.pick-one');
-    all.forEach((b, i) => b.classList.toggle('peek', i === k % LOOKS.length));
-    k++;
-  }, 750);
-  const stop = () => { clearInterval(sweep); soundHint.querySelectorAll('.peek').forEach((b) => b.classList.remove('peek')); };
+  let changed = false;
+  const sweep = setInterval(() => { localStorage.setItem('ml-main', (mainIdx() + 1) % LOOKS.length); drawPicker(); changed = true; }, 750);
+  const stop = () => { clearInterval(sweep); if (changed) recastActors(); };
   soundHint.addEventListener('pointerdown', stop, { once: true });
-  addEventListener('keydown', stop, { once: true });
+  addEventListener('keydown', stop, { once: true, capture: true });
 }, 900);
 addEventListener('keydown', (e) => { // scroll keys: arrows pick a character, Enter = "Let the chimes ring"
   if (soundHint.hidden) return;
@@ -599,6 +596,7 @@ function demo() {
 if (new URLSearchParams(location.search).has('demo') || location.protocol === 'file:' || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { // hosted copies (e.g. Vercel) have no local server: show the demo
   demo();
   const tell = document.getElementById('tell-agent'); tell.hidden = false;
+  document.getElementById('award').hidden = false; // hackathon award + copyright, demo site only
   document.getElementById('newtv').hidden = false; // link back to the NewTV.Dev stream (desktop only, see style.css)
   document.getElementById('tell-toggle').onclick = (e) => { const open = tell.classList.toggle('open'); e.target.textContent = open ? '✕' : '📋 Copy'; }; // phones: collapsed to a small button // the "install it yourself" prompt, for visitors to the demo
   document.getElementById('tell-copy').onclick = async (e) => { await navigator.clipboard.writeText(document.getElementById('tell-text').textContent); e.target.textContent = '✅ Copied'; setTimeout(() => e.target.textContent = '📋 Copy', 1800); };
