@@ -1,4 +1,4 @@
-docs
-server
-hooks
-scripts
+# Vercel serves only web/ (see vercel.json); keep the rest out of uploads
+/*
+!/web
+!/vercel.json
