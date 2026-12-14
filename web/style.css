@@ -268,6 +268,11 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 #tell-agent button { width: 100%; }
 #tell-agent b { letter-spacing: 0; }
 #tell-toggle, #shelf-min, #shelf-min2 { display: none; }
+/* demo site: the "Let the chimes ring" button bobs and glows so first-time visitors know to press it */
+@keyframes chime-bob { 0%, 100% { transform: translateY(0); box-shadow: 3px 3px 0 #0008, 0 0 0 #ffd76a00; } 50% { transform: translateY(-5px); box-shadow: 3px 8px 0 #0006, 0 0 18px #ffd76acc; } }
+.demo #sound-on { animation: chime-bob 1.1s ease-in-out infinite; }
+.demo #sound-on:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .demo #sound-on { animation: none; } }
 #newtv { position: fixed; right: 12px; bottom: 30px; z-index: 5; padding: 6px 14px; font: bold 13px ui-monospace, monospace; letter-spacing: 1px; color: #f2cf6b; text-decoration: none;
   background: linear-gradient(#6e1a2b, #4a1020); border: 2px solid #c9973c; box-shadow: 0 0 0 2px #3a2414, 0 4px 12px #0008; }
 #newtv:hover { filter: brightness(1.2); } #newtv[hidden] { display: none; }

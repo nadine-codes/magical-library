@@ -559,6 +559,7 @@ function showUsageNotice(kind, used, resets) {
 }
 // ---------- data: live server, or demo mode ----------
 function demo() {
+  document.body.classList.add('demo'); // lets the welcome button bob for first-time visitors (style.css)
   const pr = document.querySelector('.potion-row'); pr.style.cursor = ''; pr.title = 'Plan usage used (demo numbers)';
   const note = document.createElement('div'); note.id = 'demo-note'; note.textContent = 'demo mode: fake agents'; document.body.append(note);
   const st = { library: [
