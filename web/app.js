@@ -585,6 +585,7 @@ function demo() {
 if (new URLSearchParams(location.search).has('demo') || location.protocol === 'file:' || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { // hosted copies (e.g. Vercel) have no local server: show the demo
   demo();
   const tell = document.getElementById('tell-agent'); tell.hidden = false;
+  document.getElementById('newtv').hidden = false; // link back to the NewTV.Dev stream (desktop only, see style.css)
   document.getElementById('tell-toggle').onclick = (e) => { const open = tell.classList.toggle('open'); e.target.textContent = open ? '✕' : '📋 Copy'; }; // phones: collapsed to a small button // the "install it yourself" prompt, for visitors to the demo
   document.getElementById('tell-copy').onclick = async (e) => { await navigator.clipboard.writeText(document.getElementById('tell-text').textContent); e.target.textContent = '✅ Copied'; setTimeout(() => e.target.textContent = '📋 Copy', 1800); };
 }
