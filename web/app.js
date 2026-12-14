@@ -284,6 +284,8 @@ for (const [i, look] of [[0, LOOKS[2]], [1, LOOKS[3]]]) {
 }
 
 // ---------- agents ----------
+// where familiars stand when they need you: spread left-right across the screen (the camera looks along x = z)
+const CALL_SPOTS = [[0, 0], [4.5, -4.5], [-4.5, 4.5], [1, -5.5], [-5.5, 1], [6.5, -1], [-1, 6.5]];
 const WAYPOINTS = [[-5, -7], [5, -7], [0, -7], [-5, -1], [5, -1], [-2, 1], [2, 1], [-4, 6], [4, 6], [0, -2], [10, -3], [10, 3], [-10, -8], [10, -8]];
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const ROUTES = { // how to walk into (and back out of) each zone
@@ -334,7 +336,12 @@ function syncActors(agents) {
     if (a.status !== ag.status) {
       a.status = ag.status;
       if (ag.status === 'working') trip(a);
-      else if (ag.status === 'waiting') go(a, 'floor', V3(rnd(-2, 2), 0, rnd(-1, 1)));
+      else if (ag.status === 'waiting') { // each familiar that needs you gets its own spot in the middle, so they never pile up
+        const used = new Set([...actors.values()].filter((o) => o !== a && o.status === 'waiting').map((o) => o.callSpot));
+        a.callSpot = CALL_SPOTS.findIndex((_, k) => !used.has(k));
+        const [cx, cz] = CALL_SPOTS[a.callSpot] || [rnd(-2, 2), rnd(-1, 1)];
+        go(a, 'floor', V3(cx, 0, cz));
+      }
       else { const s = seatFor(i); go(a, 'floor', V3(s.x, 0, s.z), s); }
     }
     a.data = ag;
