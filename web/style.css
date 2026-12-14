@@ -267,22 +267,32 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 #tell-agent b { line-height: 1.4; } #tell-agent code { text-align: left; line-height: 1.35; overflow-wrap: anywhere; }
 #tell-agent button { width: 100%; }
 #tell-agent b { letter-spacing: 0; }
+#tell-toggle { display: none; }
 /* phones: shrink the panels so the library shows through, keep everything on screen */
 @media (max-width: 640px) {
   #shelf, #party { zoom: .6; left: 10px; }
   #shelf { top: 10px; }
   #party { bottom: 10px; width: 560px; }
-  #tell-agent { display: none !important; } /* the install prompt is for a computer; the phone visitor just looks around */
+  /* install prompt: a small "Copy" button top right that opens the full box */
+  #tell-agent { top: 8px; right: 8px; width: min(256px, calc(100vw - 20px)); box-sizing: border-box; }
+  #tell-agent:not(.open) { width: auto; padding: 0; background: none; border: 0; box-shadow: none; }
+  #tell-agent:not(.open) > :not(#tell-toggle) { display: none; }
+  #tell-toggle { display: block; font: inherit; font-size: 11px; padding: 5px 10px; background: #6e1a2b; color: #f3dfa8; border: 2px solid #c9973c; box-shadow: 0 0 0 2px #3a2414; cursor: pointer; }
+  #tell-agent #tell-toggle { width: auto; }
+  #tell-agent.open { padding-top: 26px; }
+  #tell-agent.open #tell-toggle { position: absolute; top: 4px; right: 4px; padding: 0 6px; font-size: 12px; box-shadow: none; }
   #banner { top: auto; bottom: 222px; max-width: calc(100vw - 32px); width: max-content; font-size: 11px; padding: 6px 10px; text-align: center; }
   #zoom { left: auto; right: 6px; bottom: 14px; } /* stacked in the gap right of the familiars panel */
-  #demo-note { top: 8px; bottom: auto; right: 8px; font-size: 9px; }
+  #demo-note { top: 44px; bottom: auto; right: 8px; font-size: 9px; }
   /* shelf: books and potion side by side, tip tucked into the top right corner */
   #shelf { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: end; width: auto; max-width: 560px; }
   /* books on the left; spells stacked on top, potion below, on the right */
   #shelf > h2 { grid-column: 1 / -1; }
-  #shelf > .row:has(#books) { grid-column: 1; grid-row: 2 / 4; align-self: end; }
-  #shelf > .row:has(#spells) { grid-column: 2; grid-row: 2; align-self: start; margin-top: 4px; }
-  #shelf .potion-row { grid-column: 2; grid-row: 3; margin-top: 14px; }
+  #shelf > .shelf-tip { position: static; grid-column: 1; grid-row: 2; justify-self: start; margin: 0 0 8px; }
+  #shelf > .row:has(#books) { grid-column: 1; grid-row: 3 / 5; align-self: end; }
+  #shelf > .row:has(#spells) { grid-column: 2; grid-row: 2 / 4; align-self: start; margin-top: 4px; }
+  #shelf .potion-row { grid-column: 2; grid-row: 4; margin-top: 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+  #shelf .potion-row .cap-short { grid-column: 1 / -1; }
   #spells { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
   #shelf .potion-row { flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; }
   .shelf-tip { top: 10px; right: 12px; } .tip-full { display: none; }
