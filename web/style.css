@@ -267,7 +267,7 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
 #tell-agent b { line-height: 1.4; } #tell-agent code { text-align: left; line-height: 1.35; overflow-wrap: anywhere; }
 #tell-agent button { width: 100%; }
 #tell-agent b { letter-spacing: 0; }
-#tell-toggle, #shelf-min { display: none; }
+#tell-toggle, #shelf-min, #shelf-min2 { display: none; }
 /* phones: shrink the panels so the library shows through, keep everything on screen */
 @media (max-width: 640px) {
   #shelf, #party { zoom: .6; left: 10px; }
@@ -299,6 +299,7 @@ canvas { cursor: grab; } canvas:active { cursor: grabbing; }
   /* minimize button, top left of the shelf */
   #shelf-min { display: block; position: absolute; top: 12px; left: 12px; z-index: 5; width: 26px; height: 26px; padding: 0; font: bold 18px/1 ui-monospace, monospace; color: #f2cf6b; background: linear-gradient(#5a3a24, #3a2418); border: 2px solid #c9973c; cursor: pointer; }
   #shelf > h2 { padding-left: 36px; }
+  #shelf-min2 { display: block; grid-column: 1; grid-row: 5; justify-self: start; margin-top: 10px; padding: 4px 10px; font: bold 11px ui-monospace, monospace; letter-spacing: 2px; text-transform: uppercase; color: #f2cf6b; background: linear-gradient(#5a3a24, #3a2418); border: 2px solid #c9973c; cursor: pointer; }
   #shelf.min > :not(h2):not(#shelf-min) { display: none; }
   #shelf.min > h2 { margin-bottom: 0; padding-bottom: 0; } #shelf.min > h2::after { display: none; }
   .sound-card { max-width: calc(100vw - 56px); padding: 26px 18px 22px; }

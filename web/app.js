@@ -472,6 +472,7 @@ function chime(f1 = 880, f2 = 1320) {
   const set = (min) => { shelf.classList.toggle('min', min); btn.textContent = min ? '+' : '–'; btn.title = min ? 'Show the shelf' : 'Minimize the shelf'; localStorage.setItem('ml-shelf-min', min ? '1' : '0'); };
   set(localStorage.getItem('ml-shelf-min') === '1');
   btn.onclick = () => set(!shelf.classList.contains('min'));
+  document.getElementById('shelf-min2').onclick = () => set(true); // second, labelled button at the bottom
 }
 // click the potion to set how much usage is left (see /usage in Claude Code): inline input, no browser prompt
 {
